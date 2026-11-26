@@ -3,8 +3,7 @@
     "menairos": {
       "source": {
         "source": "github",
-        "repo": "pdromer0/menairos",
-        "ref": "ci/h0-v-plugin"
+        "repo": "pdromer0/menairos"
       }
     }
   },
