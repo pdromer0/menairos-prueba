@@ -1,0 +1,12 @@
+# Configuración de Menairos del repo de pruebas.
+
+[menairos]
+version = "3.0.0-dev"
+
+[proyecto]
+nombre = "menairos-prueba"
+repo = "pdromer0/menairos-prueba"
+visibilidad = "publico"
+
+[stack]
+plantillas = ["base", "python-uv"]
