@@ -4,7 +4,7 @@
 
 Cambia `Versión: pendiente` por la versión que se publica (`X.Y.Z`): la etiqueta y la Release serán `vX.Y.Z`.
 
-Versión: pendiente
+Versión:  0.1.0
 
 ## Decisiones marcadas
 
@@ -23,14 +23,14 @@ Cambia cada `Veredicto: pendiente` por `aceptada`, `corregir` o `elevar-a-adr`.
 > **Alternativas:**
 > - Un saludo por idioma
 
-Veredicto: pendiente
+Veredicto: elevar-a-adr
 
 ## Validación funcional
 
 El agente ha ejecutado cada ✅: `[x]` es que su orden pasó. Las 👁 son tuyas: marca `[x]` lo que funciona, o cambia `[ ]` por `[!]` y añade `fallo: …` con lo que has visto.
 
 - [x] ✅ El paquete se importa — `uv run --frozen pytest -q tests/test_humo.py`
-- [ ] 👁 El saludo se lee bien.
+- [!] 👁 El saludo se lee bien. fallo: prueba
 
 ## Métricas
 
