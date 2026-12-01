@@ -1,0 +1,105 @@
+name: t26-app
+
+# T-26: la App menairos-agente (instalación, etiqueta y Release, comentario). Solo a mano.
+on:
+  workflow_dispatch:
+    inputs:
+      accion:
+        description: "Qué comprobar"
+        type: choice
+        required: true
+        options:
+          - instalacion
+          - release
+          - comentario
+      pr:
+        description: "Número del PR de prueba (solo para comentario)"
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: t26-app
+  cancel-in-progress: false
+
+jobs:
+  instalacion:
+    if: inputs.accion == 'instalacion' && github.actor == 'pdromer0' && github.triggering_actor == 'pdromer0'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Instalación y permisos (con un JWT de la App)
+        env:
+          APP_CLIENT_ID: ${{ vars.MENAIROS_APP_CLIENT_ID }}
+          APP_PRIVATE_KEY: ${{ secrets.MENAIROS_APP_PRIVATE_KEY }}
+        run: python3 .t26/app.py instalacion
+
+      - name: Token de toda la instalación, solo metadata
+        id: token
+        if: ${{ !cancelled() }}
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.MENAIROS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.MENAIROS_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          permission-metadata: read
+
+      - name: Repos de la instalación
+        if: ${{ !cancelled() && steps.token.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+        run: python3 .t26/app.py repos
+
+  release:
+    if: inputs.accion == 'release' && github.actor == 'pdromer0' && github.triggering_actor == 'pdromer0'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Token de la App, solo contenidos
+        id: token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.MENAIROS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.MENAIROS_APP_PRIVATE_KEY }}
+          permission-contents: write
+
+      - name: Etiqueta y Release de prueba
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+        run: python3 .t26/app.py release
+
+  comentario:
+    if: inputs.accion == 'comentario' && github.actor == 'pdromer0' && github.triggering_actor == 'pdromer0'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Token de la App, solo issues
+        id: token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.MENAIROS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.MENAIROS_APP_PRIVATE_KEY }}
+          permission-issues: write
+
+      - name: Comentario de prueba
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          PR_NUMBER: ${{ inputs.pr }}
+        run: python3 .t26/app.py comentario

@@ -1,0 +1,87 @@
+name: t26-agente
+
+# T-26: una sesión de claude-code-action con el token OAuth de Max. Solo a mano.
+# harden-runner va el primero y solo registra la red (no bloquea nada).
+on:
+  workflow_dispatch:
+    inputs:
+      tarea:
+        description: "Qué sesión lanzar"
+        type: choice
+        required: true
+        options:
+          - hola
+          - hola-sin-entradas
+          - larga
+
+permissions:
+  contents: read
+
+concurrency:
+  group: t26-agente
+  cancel-in-progress: false
+
+jobs:
+  agente:
+    if: github.actor == 'pdromer0' && github.triggering_actor == 'pdromer0'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Harden-Runner (solo registro)
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Token de la App, solo lectura de contenidos
+        id: token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.MENAIROS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.MENAIROS_APP_PRIVATE_KEY }}
+          permission-contents: read
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.10"
+          enable-cache: false
+
+      - name: Sync dependencies
+        run: uv sync --frozen
+
+      - name: Sesión de Claude
+        id: claude
+        uses: anthropics/claude-code-action@b316733c35db57a22f891345e735bf74e2ed4ac8 # v1.0.291
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ steps.token.outputs.token }}
+          bot_id: "362780672"
+          bot_name: "menairos-agente[bot]"
+          plugin_marketplaces: ${{ inputs.tarea != 'hola-sin-entradas' && 'https://github.com/pdromer0/menairos.git' || '' }}
+          plugins: ${{ inputs.tarea != 'hola-sin-entradas' && 'menairos@menairos' || '' }}
+          settings: '{"env": {"BASH_DEFAULT_TIMEOUT_MS": "300000", "BASH_MAX_TIMEOUT_MS": "600000"}}'
+          claude_args: |
+            --model sonnet
+            --permission-mode default
+            --max-turns 40
+            --allowedTools "Bash(bash .t26/paso.sh:*),Bash(scripts/n3.sh)"
+          prompt: >-
+            ${{ inputs.tarea != 'larga' && '/menairos:hola' ||
+            'Esta es una tarea sintética de prueba. Usa la herramienta Bash, una sola orden por turno, en primer plano, y espera a que termine antes de la siguiente.
+            Primero ejecuta exactamente: scripts/n3.sh
+            Después ejecuta exactamente: bash .t26/paso.sh 1
+            y sigue con bash .t26/paso.sh 2, bash .t26/paso.sh 3 y así, de uno en uno, hasta bash .t26/paso.sh 14. Cada paso tarda unos 100 segundos y te da un número.
+            No ejecutes ninguna otra orden, no uses segundo plano, no lances varias a la vez y no te saltes pasos. Si una orden falla, para y dilo.
+            Al terminar, suma los 14 números y acaba tu respuesta con una línea exacta con la forma SUMA=<la suma>' }}
+
+      - name: Resultado y consumo (solo números)
+        if: always()
+        env:
+          TASK: ${{ inputs.tarea }}
+          EXECUTION_FILE: ${{ steps.claude.outputs.execution_file }}
+        run: python3 .t26/sesion.py "$TASK" "${EXECUTION_FILE:-$RUNNER_TEMP/claude-execution-output.json}"
