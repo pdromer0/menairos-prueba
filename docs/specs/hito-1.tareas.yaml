@@ -1,0 +1,10 @@
+# Tareas del hito 1 (sintético). Formato: tareas.schema.json.
+hito: 1
+titulo: "Hito 1 — Prueba del cierre"
+tareas:
+  - id: T-01
+    titulo: "El saludo de prueba"
+    rama: docs/h1-saludo
+    especificacion: ["hito-1.md#el-saludo"]
+    criterios_aceptacion:
+      - "El saludo se lee bien"

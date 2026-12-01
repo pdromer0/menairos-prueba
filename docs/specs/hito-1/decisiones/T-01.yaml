@@ -1,0 +1,12 @@
+# Registro de decisiones de T-01 (sintético). Este comentario tiene que seguir aquí tras el cierre.
+tarea: T-01
+decisiones:
+  - id: T-01-D1
+    decision: "El saludo se escribe siempre en español. No se traduce."
+    motivo: "El repo de prueba solo tiene documentación en español."
+    alternativas:
+      - "Un saludo por idioma"
+    reversibilidad: dificil
+    impacto: bajo
+    decidido_por: agente  # sintético: lo escribió el agente al preparar la prueba
+    por_que_no_escalo: "Es de impacto bajo: solo afecta a un texto de prueba."
