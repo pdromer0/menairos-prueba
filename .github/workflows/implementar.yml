@@ -31,7 +31,7 @@ jobs:
       contents: read
       issues: read
       pull-requests: read
-    uses: pdromer0/menairos/.github/workflows/implementar.yml@e8fbde794125071ffa38624e78021de7d7b0d144
+    uses: pdromer0/menairos/.github/workflows/implementar.yml@1fe0fbacd82ccd0c31f521a1ccb4a3187374abc7
     with:
       issue: ${{ inputs.issue }}
       intento: ${{ inputs.intento }}
