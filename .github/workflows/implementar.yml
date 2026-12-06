@@ -1,8 +1,8 @@
 # La sesión de implementar de Menairos (T-06): llama por @SHA a los tres
-# reutilizables de Menairos del commit de la rama de T-06 que se prueba (R-34 y
-# T-06-D34: un ./ anidado buscaría el workflow aquí). Escrito a mano con la forma
-# de tests/data/fino-implementar.yml de Menairos: lo sustituye el generador de
-# T-07. Cada SHA nuevo va en una rama chore/t06-sha-…, que se lanza con
+# reutilizables de Menairos en el commit de main que dejó la fusión de T-06 (R-34
+# y T-06-D34: un ./ anidado buscaría el workflow aquí). Escrito a mano con la
+# forma de tests/data/fino-implementar.yml de Menairos: lo sustituye el generador
+# de T-07. Para probar otro SHA, una rama chore/t06-sha-…, que se lanza con
 # workflow_dispatch y ref a esa rama; la sesión parte siempre de main.
 
 name: implementar
@@ -33,7 +33,7 @@ jobs:
       contents: read
       issues: read
       pull-requests: read
-    uses: pdromer0/menairos/.github/workflows/preparar.yml@6816d3e0314f616c14d7f1d9ce8f813cab108d6c
+    uses: pdromer0/menairos/.github/workflows/preparar.yml@e2abd121446da19e5473ec6b28ad60cf1f84cb9f
     with:
       issue: ${{ fromJSON(inputs.issue) }}
       intento: ${{ fromJSON(inputs.intento) }}
@@ -46,7 +46,7 @@ jobs:
       contents: read
       issues: read
       pull-requests: read
-    uses: pdromer0/menairos/.github/workflows/sesion.yml@6816d3e0314f616c14d7f1d9ce8f813cab108d6c
+    uses: pdromer0/menairos/.github/workflows/sesion.yml@e2abd121446da19e5473ec6b28ad60cf1f84cb9f
     with:
       prompt: /menairos:implementar ${{ inputs.issue }}
       skill: implementar
@@ -71,7 +71,7 @@ jobs:
     if: always() && needs.preparar.result == 'success'
     permissions:
       contents: read
-    uses: pdromer0/menairos/.github/workflows/publicar.yml@6816d3e0314f616c14d7f1d9ce8f813cab108d6c
+    uses: pdromer0/menairos/.github/workflows/publicar.yml@e2abd121446da19e5473ec6b28ad60cf1f84cb9f
     with:
       issue: ${{ fromJSON(inputs.issue) }}
       tarea: ${{ needs.preparar.outputs.tarea }}

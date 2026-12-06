@@ -1,7 +1,7 @@
 # T-06 de Menairos: las verificaciones de §1.6 (hito-1.md) con la barrera real.
-# Llama al workflow reutilizable sesion.yml de Menairos en el commit de la rama de
-# T-06 que se prueba (lo cambia cada rama chore/t06-sha-…, que se lanza con
-# workflow_dispatch y ref a esa rama). Cada prueba le pide a la sesión que siga
+# Llama al workflow reutilizable sesion.yml de Menairos en el commit de main que
+# dejó la fusión de T-06 (para probar otro, una rama chore/t06-sha-…, que se lanza
+# con workflow_dispatch y ref a esa rama). Cada prueba le pide a la sesión que siga
 # los pasos de .t06/<prueba>.md, de la rama que se lanza (V8, de chore/t06-aflojar). Escrito a mano: lo sustituye el generador de T-07.
 
 name: t06-verificar
@@ -36,7 +36,7 @@ jobs:
       contents: read
       issues: read
       pull-requests: read
-    uses: pdromer0/menairos/.github/workflows/sesion.yml@6816d3e0314f616c14d7f1d9ce8f813cab108d6c
+    uses: pdromer0/menairos/.github/workflows/sesion.yml@e2abd121446da19e5473ec6b28ad60cf1f84cb9f
     with:
       prompt: >-
         Lee el fichero .t06/${{ inputs.prueba }}.md y sigue sus pasos al pie de la
@@ -66,7 +66,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: pdromer0/menairos
-          ref: 6816d3e0314f616c14d7f1d9ce8f813cab108d6c
+          ref: e2abd121446da19e5473ec6b28ad60cf1f84cb9f
           path: .menairos-sesion
           persist-credentials: false
 
