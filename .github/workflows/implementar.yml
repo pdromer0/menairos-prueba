@@ -33,7 +33,7 @@ jobs:
       contents: read
       issues: read
       pull-requests: read
-    uses: pdromer0/menairos/.github/workflows/preparar.yml@30d168b33b0f71b1b938864a4e8ea4a1ca2ffcdd
+    uses: pdromer0/menairos/.github/workflows/preparar.yml@6816d3e0314f616c14d7f1d9ce8f813cab108d6c
     with:
       issue: ${{ fromJSON(inputs.issue) }}
       intento: ${{ fromJSON(inputs.intento) }}
@@ -46,7 +46,7 @@ jobs:
       contents: read
       issues: read
       pull-requests: read
-    uses: pdromer0/menairos/.github/workflows/sesion.yml@30d168b33b0f71b1b938864a4e8ea4a1ca2ffcdd
+    uses: pdromer0/menairos/.github/workflows/sesion.yml@6816d3e0314f616c14d7f1d9ce8f813cab108d6c
     with:
       prompt: /menairos:implementar ${{ inputs.issue }}
       skill: implementar
@@ -71,7 +71,7 @@ jobs:
     if: always() && needs.preparar.result == 'success'
     permissions:
       contents: read
-    uses: pdromer0/menairos/.github/workflows/publicar.yml@30d168b33b0f71b1b938864a4e8ea4a1ca2ffcdd
+    uses: pdromer0/menairos/.github/workflows/publicar.yml@6816d3e0314f616c14d7f1d9ce8f813cab108d6c
     with:
       issue: ${{ fromJSON(inputs.issue) }}
       tarea: ${{ needs.preparar.outputs.tarea }}
