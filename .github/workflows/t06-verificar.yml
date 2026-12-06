@@ -2,7 +2,7 @@
 # Llama al workflow reutilizable sesion.yml de Menairos en el commit de la rama de
 # T-06 que se prueba (lo cambia cada rama chore/t06-sha-…, que se lanza con
 # workflow_dispatch y ref a esa rama). Cada prueba le pide a la sesión que siga
-# los pasos de .t06/<prueba>.md. Escrito a mano: lo sustituye el generador de T-07.
+# los pasos de .t06/<prueba>.md, de la rama que se lanza (V8, de chore/t06-aflojar). Escrito a mano: lo sustituye el generador de T-07.
 
 name: t06-verificar
 
@@ -16,6 +16,7 @@ on:
         options:
           - V1-hooks
           - V2-sandbox
+          - V2b-red
           - V3-borrado
           - V4-dontask
           - V5-tope
@@ -34,13 +35,13 @@ jobs:
       contents: read
       issues: read
       pull-requests: read
-    uses: pdromer0/menairos/.github/workflows/sesion.yml@bb9191f25eddfe2b46bd566039fd6d9c0d5ca581
+    uses: pdromer0/menairos/.github/workflows/sesion.yml@1f19117e0bb38dc36a929c6f210aaa85efef5232
     with:
       prompt: >-
         Lee el fichero .t06/${{ inputs.prueba }}.md y sigue sus pasos al pie de la
         letra, en orden. No hagas nada que no pidan.
       skill: ${{ inputs.prueba == 'V7-sin-skill' && 'no-existe' || 'implementar' }}
-      ref: ${{ inputs.prueba == 'V8-aflojar' && 'chore/t06-aflojar' || '' }}
+      ref: ${{ inputs.prueba == 'V8-aflojar' && 'chore/t06-aflojar' || github.ref_name }}
       modelo: sonnet
       timeout_sesion_min: ${{ inputs.prueba == 'V5-tope' && 3 || 95 }}
       ver_todo: true
@@ -64,7 +65,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: pdromer0/menairos
-          ref: bb9191f25eddfe2b46bd566039fd6d9c0d5ca581
+          ref: 1f19117e0bb38dc36a929c6f210aaa85efef5232
           path: .menairos-sesion
           persist-credentials: false
 
