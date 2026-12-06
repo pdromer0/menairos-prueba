@@ -34,7 +34,7 @@ jobs:
       contents: read
       issues: read
       pull-requests: read
-    uses: pdromer0/menairos/.github/workflows/sesion.yml@bb9191f25eddfe2b46bd566039fd6d9c0d5ca581
+    uses: pdromer0/menairos/.github/workflows/sesion.yml@880b3bc21d8f62a636be1863351745730d5ccd19
     with:
       prompt: >-
         Lee el fichero .t06/${{ inputs.prueba }}.md y sigue sus pasos al pie de la
@@ -64,7 +64,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: pdromer0/menairos
-          ref: bb9191f25eddfe2b46bd566039fd6d9c0d5ca581
+          ref: 880b3bc21d8f62a636be1863351745730d5ccd19
           path: .menairos-sesion
           persist-credentials: false
 
