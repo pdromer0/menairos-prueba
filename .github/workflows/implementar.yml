@@ -50,6 +50,7 @@ jobs:
     with:
       prompt: /menairos:implementar ${{ inputs.issue }}
       skill: implementar
+      ver_todo: true
       issue: ${{ fromJSON(inputs.issue) }}
       ref: ${{ needs.preparar.outputs.main }}
       modelo: ${{ needs.preparar.outputs.modelo }}
