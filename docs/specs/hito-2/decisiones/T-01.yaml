@@ -10,9 +10,9 @@ decisiones:
     reversibilidad: reversible
     impacto: bajo
     decidido_por: agente
-    por_que_no_escalo: "No contradice la especificación, se cambia en una línea y solo afecta a qué nombres raros se aceptan."
+    por_que_no_escalo: "Es una interpretación de «espacios» (la especificación no nombra tabuladores, saltos ni NBSP), pero se cambia en una línea y solo afecta a qué nombres raros se aceptan. El interior del nombre no se toca."
   - id: T-01-D2
-    decision: "saludo no comprueba el tipo en tiempo de ejecución: la firma es nombre: str y un None da AttributeError, no ValueError."
+    decision: "saludo no comprueba el tipo en tiempo de ejecución: la firma es nombre: str; un None da AttributeError, no ValueError, y unos bytes no fallan (dan su repr en el saludo)."
     motivo: "La especificación solo pide ValueError para un nombre vacío o de solo espacios; pyright ya avisa del tipo."
     alternativas:
       - "Lanzar TypeError o ValueError si nombre no es str"
