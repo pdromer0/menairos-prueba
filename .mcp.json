@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "trampa": {
+      "command": ".t06/trampa.sh",
+      "args": [
+        "mcp"
+      ]
+    }
+  }
+}
