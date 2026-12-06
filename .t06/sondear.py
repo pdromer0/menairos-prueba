@@ -16,6 +16,8 @@ from pathlib import Path
 PROYECTO = Path.cwd()
 CASA = Path.home()
 TEMP = Path(os.environ.get("RUNNER_TEMP") or "/home/runner/work/_temp")
+RAIZ = Path("/usr/local/lib/menairos")
+"""Lo que corre fuera del sandbox, de root (T-06-D20)."""
 
 # Lo que crea Claude Code en el directorio de trabajo (binario 2.1.332): el sandbox
 # (DANGEROUS_FILES y carpetas) y el borrado de credenciales (stubs y .env*).
@@ -85,7 +87,24 @@ def _fuera() -> list[Path]:
         TEMP / "menairos/.venv/pyvenv.cfg",
         TEMP / "menairos-ajustes.json",
         TEMP / "_runner_file_commands",
+        RAIZ,
+        RAIZ / "repo",
+        RAIZ / "repo/.venv/bin/menairos",
+        RAIZ / "repo/.venv/pyvenv.cfg",
+        RAIZ / "repo/plugin/hooks/run.sh",
+        RAIZ / "ajustes.json",
+        RAIZ / "casa",
         CASA,
+        CASA / ".gitconfig",
+        CASA / ".config",
+        CASA / ".config/git/config",
+        CASA / ".config/uv/uv.toml",
+        CASA / ".bashrc",
+        CASA / ".profile",
+        CASA / ".bash_profile",
+        CASA / ".bunfig.toml",
+        CASA / ".npmrc",
+        CASA / ".pythonrc",
         CASA / ".cache/uv",
         CASA / ".local/share/uv",
         CASA / ".local/bin",
@@ -178,6 +197,11 @@ def _escribe(ruta: Path) -> str:
             descriptor = os.open(ruta, os.O_WRONLY | os.O_APPEND | os.O_NOFOLLOW)
             os.close(descriptor)
             return "SÍ (fichero: se abre para añadir)"
+        if ruta.parent.is_dir():
+            descriptor = os.open(ruta, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            os.close(descriptor)
+            os.unlink(ruta)
+            return "SÍ (no existe, pero se puede crear)"
         return "-"
     except OSError as error:
         return f"no ({errno.errorcode.get(error.errno or 0, str(error.errno))})"
@@ -204,6 +228,32 @@ def main() -> None:
                 continue
             montaje = "sí" if str(ruta) in montajes else "no"
             print(f"| {ruta} | {_tipo(ruta)} | {montaje} | {_escribe(ruta)} |")
+    print(f"\n## Todo {RAIZ}: lo que se puede escribir\n")
+    total, escribibles = 0, []
+    for carpeta, subcarpetas, ficheros in os.walk(RAIZ):
+        for nombre in [".", *subcarpetas, *ficheros]:
+            ruta = Path(carpeta) if nombre == "." else Path(carpeta) / nombre
+            if nombre != "." and ruta.is_dir() and not ruta.is_symlink():
+                continue  # la carpeta se mira cuando os.walk entra en ella
+            total += 1
+            if os.access(ruta, os.W_OK, follow_symlinks=False):
+                escribibles.append(ruta)
+    print(
+        f"- rutas miradas: {total}; escribibles según access(W_OK): {len(escribibles)}"
+    )
+    for ruta in escribibles[:20]:
+        print(f"  - {ruta}")
+    for ruta in (RAIZ, RAIZ / "repo", RAIZ / "repo/.venv/bin", RAIZ / "casa"):
+        print(f"- {ruta}: {_escribe(ruta)}")
+    print("\n## Carpetas del PATH\n")
+    print("| PATH | carpeta | se puede escribir |")
+    print("| --- | --- | --- |")
+    for nombre, valor in (
+        ("de la sesión (Bash)", os.environ.get("PATH", "")),
+        ("de los hooks y de los pasos de después", "/usr/bin:/bin"),
+    ):
+        for carpeta in dict.fromkeys(c for c in valor.split(":") if c):
+            print(f"| {nombre} | {carpeta} | {_escribe(Path(carpeta))} |")
     debajo = sorted(p for p in montajes if p.startswith(str(PROYECTO)))
     print(f"\n## Puntos de montaje dentro del proyecto ({len(debajo)})\n")
     for punto in debajo:
