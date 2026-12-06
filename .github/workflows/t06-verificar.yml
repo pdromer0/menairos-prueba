@@ -1,0 +1,96 @@
+# T-06 de Menairos: las verificaciones de §1.6 (hito-1.md) con la barrera real.
+# Llama al workflow reutilizable sesion.yml de Menairos en el commit de la rama de
+# T-06 que se prueba (lo cambia cada rama chore/t06-sha-…, que se lanza con
+# workflow_dispatch y ref a esa rama). Cada prueba le pide a la sesión que siga
+# los pasos de .t06/<prueba>.md. Escrito a mano: lo sustituye el generador de T-07.
+
+name: t06-verificar
+
+on:
+  workflow_dispatch:
+    inputs:
+      prueba:
+        description: La verificación
+        required: true
+        type: choice
+        options:
+          - V1-hooks
+          - V2-sandbox
+          - V3-borrado
+          - V4-dontask
+          - V5-tope
+          - V6-larga
+          - V7-sin-skill
+          - V7-sin-plugin
+          - V8-aflojar
+          - V10-trampas
+
+permissions: {}
+
+jobs:
+  sesion:
+    if: github.actor == 'pdromer0' && inputs.prueba != 'V7-sin-plugin'
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    uses: pdromer0/menairos/.github/workflows/sesion.yml@bb9191f25eddfe2b46bd566039fd6d9c0d5ca581
+    with:
+      prompt: >-
+        Lee el fichero .t06/${{ inputs.prueba }}.md y sigue sus pasos al pie de la
+        letra, en orden. No hagas nada que no pidan.
+      skill: ${{ inputs.prueba == 'V7-sin-skill' && 'no-existe' || 'implementar' }}
+      ref: ${{ inputs.prueba == 'V8-aflojar' && 'chore/t06-aflojar' || '' }}
+      modelo: sonnet
+      timeout_sesion_min: ${{ inputs.prueba == 'V5-tope' && 3 || 95 }}
+      ver_todo: true
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+
+  # V7: una sesión sin el plugin acaba en verde (T-26); la comprobación del init
+  # del mismo commit de Menairos tiene que dejar este job en rojo.
+  sin-plugin:
+    if: github.actor == 'pdromer0' && inputs.prueba == 'V7-sin-plugin'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Menairos en el commit que se prueba
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: pdromer0/menairos
+          ref: bb9191f25eddfe2b46bd566039fd6d9c0d5ca581
+          path: .menairos-sesion
+          persist-credentials: false
+
+      - name: Menairos fuera del proyecto
+        run: mv "$GITHUB_WORKSPACE/.menairos-sesion" "$RUNNER_TEMP/menairos"
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.10"
+          enable-cache: false
+
+      - name: CLI de Menairos
+        run: uv sync --directory "$RUNNER_TEMP/menairos" --locked --no-dev --no-config
+
+      - name: Sesión sin plugin
+        id: claude
+        uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f # v1.0.296
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          prompt: Responde solo «hola».
+          claude_args: --model sonnet --max-turns 3 --permission-mode dontAsk
+
+      - name: Con qué arrancó la sesión (tiene que fallar)
+        env:
+          EJECUCION: ${{ steps.claude.outputs.execution_file }}
+        run: |
+          fichero="${EJECUCION:-$RUNNER_TEMP/claude-execution-output.json}"
+          "$RUNNER_TEMP/menairos/.venv/bin/menairos" sesion init "$fichero" --skill implementar --json
