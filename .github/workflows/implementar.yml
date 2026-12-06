@@ -1,7 +1,9 @@
-# La sesión de implementar de Menairos (T-06), con el workflow reutilizable en el
-# commit de la rama de T-06 que se prueba (R-34). Escrito a mano: lo sustituye el
-# generador de T-07. Cada SHA nuevo va en una rama chore/t06-sha-…, que se lanza
-# con workflow_dispatch y ref a esa rama; la sesión parte siempre de main.
+# La sesión de implementar de Menairos (T-06): llama por @SHA a los tres
+# reutilizables de Menairos del commit de la rama de T-06 que se prueba (R-34 y
+# T-06-D34: un ./ anidado buscaría el workflow aquí). Escrito a mano con la forma
+# de tests/data/fino-implementar.yml de Menairos: lo sustituye el generador de
+# T-07. Cada SHA nuevo va en una rama chore/t06-sha-…, que se lanza con
+# workflow_dispatch y ref a esa rama; la sesión parte siempre de main.
 
 name: implementar
 
@@ -25,18 +27,59 @@ on:
 permissions: {}
 
 jobs:
-  implementar:
+  preparar:
     if: github.actor == 'pdromer0'
     permissions:
       contents: read
       issues: read
       pull-requests: read
-    uses: pdromer0/menairos/.github/workflows/implementar.yml@e8fbde794125071ffa38624e78021de7d7b0d144
+    uses: pdromer0/menairos/.github/workflows/preparar.yml@1f82c8f3cab573a5ee5e9ee153aac6ec2a3c96ba
     with:
       issue: ${{ inputs.issue }}
       intento: ${{ inputs.intento }}
       tope_sesion_min: ${{ inputs.tope_sesion_min }}
-      app-client-id: ${{ vars.MENAIROS_APP_CLIENT_ID }}
+
+  sesion:
+    needs: preparar
+    if: needs.preparar.outputs.seguir == 'true'
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    uses: pdromer0/menairos/.github/workflows/sesion.yml@1f82c8f3cab573a5ee5e9ee153aac6ec2a3c96ba
+    with:
+      prompt: /menairos:implementar ${{ inputs.issue }}
+      skill: implementar
+      issue: ${{ inputs.issue }}
+      ref: ${{ needs.preparar.outputs.main }}
+      modelo: ${{ needs.preparar.outputs.modelo }}
+      esfuerzo: ${{ needs.preparar.outputs.esfuerzo }}
+      timeout_min: ${{ fromJSON(needs.preparar.outputs.timeout_min) }}
+      timeout_sesion_min: ${{ fromJSON(needs.preparar.outputs.timeout_sesion_min) }}
+      max_turnos: ${{ fromJSON(needs.preparar.outputs.max_turnos) }}
+      papel: implementar
+      tarea: ${{ needs.preparar.outputs.tarea }}
+      intento: ${{ inputs.intento }}
+      rama: ${{ needs.preparar.outputs.rama }}
+      main: ${{ needs.preparar.outputs.main }}
+      artefacto: ${{ needs.preparar.outputs.artefacto }}
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+
+  publicar:
+    needs: [preparar, sesion]
+    if: always() && needs.preparar.result == 'success'
+    permissions:
+      contents: read
+    uses: pdromer0/menairos/.github/workflows/publicar.yml@1f82c8f3cab573a5ee5e9ee153aac6ec2a3c96ba
+    with:
+      issue: ${{ inputs.issue }}
+      tarea: ${{ needs.preparar.outputs.tarea }}
+      papel: implementar
+      intento: ${{ inputs.intento }}
+      hito: ${{ fromJSON(needs.preparar.outputs.hito) }}
+      main: ${{ needs.preparar.outputs.main }}
+      artefacto: ${{ needs.preparar.outputs.artefacto }}
+      app-client-id: ${{ vars.MENAIROS_APP_CLIENT_ID }}
+    secrets:
       MENAIROS_APP_PRIVATE_KEY: ${{ secrets.MENAIROS_APP_PRIVATE_KEY }}
