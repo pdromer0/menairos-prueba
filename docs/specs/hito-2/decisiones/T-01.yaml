@@ -1,0 +1,32 @@
+# Registro de decisiones de T-01 del hito 2 (el saludo con nombre).
+tarea: T-01
+decisiones:
+  - id: T-01-D1
+    decision: "«Los espacios de los extremos» son todo el espacio en blanco que quita str.strip() (espacio, tabulador, saltos de línea, NBSP); los caracteres de ancho cero no se quitan."
+    motivo: "Es lo natural en Python y hace coherente la regla del ValueError: un nombre de solo tabuladores o saltos de línea tampoco tiene nada que saludar."
+    alternativas:
+      - "Quitar solo el carácter espacio (strip(\" \"))"
+      - "Quitar solo string.whitespace (ASCII), sin el NBSP"
+    reversibilidad: reversible
+    impacto: bajo
+    decidido_por: agente
+    por_que_no_escalo: "No contradice la especificación, se cambia en una línea y solo afecta a qué nombres raros se aceptan."
+  - id: T-01-D2
+    decision: "saludo no comprueba el tipo en tiempo de ejecución: la firma es nombre: str y un None da AttributeError, no ValueError."
+    motivo: "La especificación solo pide ValueError para un nombre vacío o de solo espacios; pyright ya avisa del tipo."
+    alternativas:
+      - "Lanzar TypeError o ValueError si nombre no es str"
+    reversibilidad: reversible
+    impacto: bajo
+    decidido_por: agente
+    por_que_no_escalo: "Es la lectura literal de la especificación y añadir la comprobación después no rompe a nadie."
+  - id: T-01-D3
+    decision: "El mensaje del ValueError va en inglés y saludo no se reexporta desde menairos_prueba/__init__.py."
+    motivo: "AGENTS.md pone el código en inglés, y la especificación da la ruta menairos_prueba.saludo.saludo."
+    alternativas:
+      - "Mensaje en español"
+      - "Reexportar saludo en el paquete"
+    reversibilidad: reversible
+    impacto: bajo
+    decidido_por: agente
+    por_que_no_escalo: "Ningún criterio depende del texto del mensaje ni de la reexportación."
