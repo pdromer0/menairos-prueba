@@ -1,15 +1,7 @@
-# Lo genera «menairos entorno» para Menairos 3.1.0-dev, fijado al commit
-# 7d4949f581f44a9347b58c33cb75dd27ea2453ab.
-# No se edita: cambiar de versión es regenerarlo (menairos entorno actions).
-
-# La sesión de implementar de una tarea (hito-1.md 1.6 y 1.7): tres jobs que
-# llaman, fijados por el mismo commit de Menairos, a sus tres workflows
-# reutilizables (un ./ anidado buscaría el workflow en el proyecto, T-06-D34).
-# preparar fija el main del que parte la sesión, la tarea y los topes; sesion
-# es la del modelo, sin token de escritura; publicar sube lo que dejó, aunque la
-# sesión falle. Cada reutilizable comprueba que ese commit es el de la versión
-# de menairos.toml. Los números van con fromJSON: workflow_dispatch los pasa
-# como texto y los reutilizables los declaran number. Solo lo lanza el dueño.
+# R2 de T-07 de Menairos (no se fusiona): con la versión publicada 3.0.1, los
+# reutilizables fijados a un commit de rama tienen que fallar en su paso de
+# versión, antes de la sesión y del token de la App. Los secretos no existen:
+# ni sesión ni token aunque la comprobación dejara pasar.
 
 name: implementar
 
@@ -17,15 +9,15 @@ on:
   workflow_dispatch:
     inputs:
       issue:
-        description: El issue de la tarea
+        description: No se usa
         required: true
         type: number
       intento:
-        description: El intento, desde 1
+        description: No se usa
         required: true
         type: number
       tope_sesion_min:
-        description: Para pruebas, un tope menor para el paso de la sesión; 0, el de guardarrailes
+        description: No se usa
         required: false
         type: number
         default: 0
@@ -33,59 +25,36 @@ on:
 permissions: {}
 
 jobs:
-  preparar:
-    if: github.actor == github.repository_owner
-    permissions:
-      contents: read
-      issues: read
-      pull-requests: read
-    uses: pdromer0/menairos/.github/workflows/preparar.yml@7d4949f581f44a9347b58c33cb75dd27ea2453ab
-    with:
-      issue: ${{ fromJSON(inputs.issue) }}
-      intento: ${{ fromJSON(inputs.intento) }}
-      tope_sesion_min: ${{ fromJSON(inputs.tope_sesion_min) }}
-
   sesion:
-    needs: preparar
-    if: needs.preparar.outputs.seguir == 'true'
+    if: github.actor == github.repository_owner
     permissions:
       contents: read
       issues: read
       pull-requests: read
     uses: pdromer0/menairos/.github/workflows/sesion.yml@7d4949f581f44a9347b58c33cb75dd27ea2453ab
     with:
-      prompt: /menairos:implementar ${{ inputs.issue }}
+      prompt: di hola
       skill: implementar
-      issue: ${{ fromJSON(inputs.issue) }}
-      ref: ${{ needs.preparar.outputs.main }}
-      modelo: ${{ needs.preparar.outputs.modelo }}
-      esfuerzo: ${{ needs.preparar.outputs.esfuerzo }}
-      timeout_min: ${{ fromJSON(needs.preparar.outputs.timeout_min) }}
-      timeout_sesion_min: ${{ fromJSON(needs.preparar.outputs.timeout_sesion_min) }}
-      max_turnos: ${{ fromJSON(needs.preparar.outputs.max_turnos) }}
-      papel: implementar
-      tarea: ${{ needs.preparar.outputs.tarea }}
-      intento: ${{ fromJSON(inputs.intento) }}
-      rama: ${{ needs.preparar.outputs.rama }}
-      main: ${{ needs.preparar.outputs.main }}
-      artefacto: ${{ needs.preparar.outputs.artefacto }}
+      ref: ${{ github.sha }}
+      timeout_min: 30
+      timeout_sesion_min: 1
+      max_turnos: 1
     secrets:
-      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.NO_EXISTE }}
 
   publicar:
-    needs: [preparar, sesion]
-    if: always() && needs.preparar.result == 'success'
+    if: github.actor == github.repository_owner
     permissions:
       contents: read
     uses: pdromer0/menairos/.github/workflows/publicar.yml@7d4949f581f44a9347b58c33cb75dd27ea2453ab
     with:
-      issue: ${{ fromJSON(inputs.issue) }}
-      tarea: ${{ needs.preparar.outputs.tarea }}
+      issue: 9999
+      tarea: T-07
       papel: implementar
-      intento: ${{ fromJSON(inputs.intento) }}
-      hito: ${{ fromJSON(needs.preparar.outputs.hito) }}
-      main: ${{ needs.preparar.outputs.main }}
-      artefacto: ${{ needs.preparar.outputs.artefacto }}
-      app-client-id: ${{ vars.MENAIROS_APP_CLIENT_ID }}
+      intento: 1
+      hito: 1
+      main: ${{ github.sha }}
+      artefacto: no-existe
+      app-client-id: no-existe
     secrets:
-      MENAIROS_APP_PRIVATE_KEY: ${{ secrets.MENAIROS_APP_PRIVATE_KEY }}
+      MENAIROS_APP_PRIVATE_KEY: ${{ secrets.NO_EXISTE }}
