@@ -1,0 +1,42 @@
+# La sesión de implementar de Menairos (T-06), con el workflow reutilizable en el
+# commit de la rama de T-06 que se prueba (R-34). Escrito a mano: lo sustituye el
+# generador de T-07. Cada SHA nuevo va en una rama chore/t06-sha-…, que se lanza
+# con workflow_dispatch y ref a esa rama; la sesión parte siempre de main.
+
+name: implementar
+
+on:
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: El issue de la tarea
+        required: true
+        type: number
+      intento:
+        description: El intento, desde 1
+        required: true
+        type: number
+      tope_sesion_min:
+        description: Para pruebas, un tope menor para el paso de la sesión; 0, el de guardarrailes
+        required: false
+        type: number
+        default: 0
+
+permissions: {}
+
+jobs:
+  implementar:
+    if: github.actor == 'pdromer0'
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    uses: pdromer0/menairos/.github/workflows/implementar.yml@e8fbde794125071ffa38624e78021de7d7b0d144
+    with:
+      issue: ${{ inputs.issue }}
+      intento: ${{ inputs.intento }}
+      tope_sesion_min: ${{ inputs.tope_sesion_min }}
+      app-client-id: ${{ vars.MENAIROS_APP_CLIENT_ID }}
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      MENAIROS_APP_PRIVATE_KEY: ${{ secrets.MENAIROS_APP_PRIVATE_KEY }}

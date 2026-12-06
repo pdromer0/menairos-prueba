@@ -1,0 +1,15 @@
+# Tareas del hito 2 (sintético). Formato: tareas.schema.json.
+hito: 2
+titulo: "Hito 2 — Prueba de la sesión en Actions"
+tareas:
+  - id: T-01
+    titulo: "El saludo con nombre"
+    rama: feat/h2-saludo
+    area: saludo
+    critica: true
+    motivo_critica: "Prueba revisor-plan en la sesión de Actions (T-06 de Menairos)"
+    especificacion: ["hito-2.md#el-saludo-con-nombre"]
+    criterios_aceptacion:
+      - "saludo(nombre) devuelve «Hola, {nombre}.», con el nombre sin los espacios de los extremos"
+      - "Con un nombre vacío o de solo espacios, saludo lanza ValueError"
+      - "tests/test_saludo.py tiene un caso de cada"
