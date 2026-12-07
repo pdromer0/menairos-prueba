@@ -17,3 +17,19 @@ comprueba, con un caso de cada.
 ## Validación funcional
 
 - ✅ El saludo — `uv run --frozen pytest -q tests/test_saludo.py`
+
+## Anexo de implementación
+
+### T-01 · El saludo con nombre
+
+- **Código:** `src/menairos_prueba/saludo.py`, con `saludo(nombre)`, que recorta `nombre` con
+  `str.strip()` y lanza `ValueError` si queda vacío. No se reexporta desde el paquete.
+- **Tests:** `tests/test_saludo.py`, parametrizados: 7 nombres válidos (con espacios, tabuladores,
+  saltos y NBSP en los extremos, dos espacios internos, minúsculas y un solo carácter) y 4 vacíos
+  (`""`, espacios, `"\t\n"` y `"\xa0"`).
+- **Decisiones:** [T-01.yaml](hito-2/decisiones/T-01.yaml). D1: los extremos se recortan con
+  `strip()` (todo el espacio en blanco Unicode; U+200B y U+FEFF no cuentan). D2: sin comprobación
+  de tipo. D3: el mensaje del error en inglés.
+- **Versiones incorrectas probadas:** sin `strip`, `strip(" ")`, comprobar el vacío antes de
+  recortar, sin punto final, `TypeError`, normalizar el interior, `.title()` y `.capitalize()`.
+  Todas hacen fallar algún test.
