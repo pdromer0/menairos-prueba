@@ -1,0 +1,35 @@
+# Registro de decisiones de T-01 del hito 2 (el saludo con nombre).
+tarea: T-01
+decisiones:
+  - id: T-01-D1
+    decision: "Los espacios de los extremos son todo lo que quita str.strip() sin argumentos: el espacio en blanco Unicode (espacio, tabulador, saltos de línea, NBSP…). Un nombre de solo NBSP o de solo saltos cuenta como vacío. El espacio de ancho cero (U+200B) y el BOM (U+FEFF) no se quitan."
+    motivo: "Es la lectura más natural en Python y cubre «solo espacios» con tabuladores o saltos."
+    alternativas:
+      - "Quitar solo el espacio ASCII (strip(\" \"))"
+      - "Quitar solo string.whitespace (sin NBSP)"
+    reversibilidad: reversible
+    impacto: bajo
+    decidido_por: agente
+    revision: pendiente
+    por_que_no_escalo: "No contradice la especificación y cambiarla es una línea; la opción elegida es la más amplia y conservadora ante espacios invisibles en los extremos."
+  - id: T-01-D2
+    decision: "saludo no comprueba el tipo en tiempo de ejecución: saludo(None) da AttributeError, no ValueError."
+    motivo: "La especificación solo habla de nombres vacíos o de solo espacios; la firma str y pyright cubren el tipo."
+    alternativas:
+      - "Lanzar TypeError si nombre no es str"
+    reversibilidad: reversible
+    impacto: bajo
+    decidido_por: agente
+    revision: pendiente
+    por_que_no_escalo: "La especificación no pide nada sobre tipos y añadir la comprobación después no rompe a nadie."
+  - id: T-01-D3
+    decision: "El mensaje del ValueError va en inglés y saludo no se reexporta desde menairos_prueba/__init__.py."
+    motivo: "AGENTS.md pide el código en inglés; la especificación da la ruta menairos_prueba.saludo.saludo."
+    alternativas:
+      - "Mensaje en español"
+      - "Reexportar saludo en el paquete"
+    reversibilidad: reversible
+    impacto: bajo
+    decidido_por: agente
+    revision: pendiente
+    por_que_no_escalo: "Sigue las reglas de AGENTS.md y la ruta de la especificación; cualquiera de las dos se cambia en una línea."
