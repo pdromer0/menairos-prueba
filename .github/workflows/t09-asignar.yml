@@ -1,0 +1,125 @@
+# T-09 de Menairos (check politica): pruebas con el token de la App, a mano.
+#
+# - asignar: qué permiso basta para asignar un PR al dueño. Tres jobs, cada uno
+#   con el token de la App y un solo permiso de escritura (issues, pull-requests
+#   o checks), sobre un PR cerrado distinto que no tiene asignados (#22, #26 y
+#   #25). Cada uno lee los asignados antes y después: con el token de la App
+#   (issues/N y pulls/N, para ver si ese token los lee) y con github.token. GitHub
+#   ignora en silencio una asignación sin permiso, así que vale lo que se lee.
+# - etiqueta: la App pone aprobado-pedro en el PR que se le pasa, y nada más
+#   (E2: politica tiene que seguir reteniendo).
+#
+# Solo lo lanza el dueño. Lo quita el PR que regenera los finos tras T-09.
+
+name: t09-asignar
+
+on:
+  workflow_dispatch:
+    inputs:
+      prueba:
+        description: La prueba
+        required: true
+        type: choice
+        options:
+          - asignar
+          - etiqueta
+      pr:
+        description: Con etiqueta, el PR de la App
+        required: false
+        type: number
+        default: 0
+
+permissions: {}
+
+jobs:
+  asignar:
+    if: github.actor == github.repository_owner && inputs.prueba == 'asignar'
+    name: asignar (${{ matrix.permiso }}, #${{ matrix.pr }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: read
+      pull-requests: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - permiso: issues
+            pr: 22
+          - permiso: pull-requests
+            pr: 26
+          - permiso: checks
+            pr: 25
+    steps:
+      - name: Token de la App, solo con issues
+        if: matrix.permiso == 'issues'
+        id: issues
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.MENAIROS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.MENAIROS_APP_PRIVATE_KEY }}
+          permission-issues: write
+
+      - name: Token de la App, solo con pull-requests
+        if: matrix.permiso == 'pull-requests'
+        id: pulls
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.MENAIROS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.MENAIROS_APP_PRIVATE_KEY }}
+          permission-pull-requests: write
+
+      - name: Token de la App, solo con checks
+        if: matrix.permiso == 'checks'
+        id: checks
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.MENAIROS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.MENAIROS_APP_PRIVATE_KEY }}
+          permission-checks: write
+
+      - name: Asignar y leer
+        env:
+          APP_TOKEN: ${{ steps.issues.outputs.token || steps.pulls.outputs.token || steps.checks.outputs.token }}
+          LECTURA: ${{ github.token }}
+          PR: ${{ matrix.pr }}
+          PERMISO: ${{ matrix.permiso }}
+          DUENO: ${{ github.repository_owner }}
+        run: |
+          leer() {
+            echo "-- $1"
+            GH_TOKEN="$APP_TOKEN" gh api --method GET "repos/$GITHUB_REPOSITORY/issues/$PR" --jq '"app issues/N: " + ([.assignees[].login] | join(","))' || echo "app issues/N: error"
+            GH_TOKEN="$APP_TOKEN" gh api --method GET "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '"app pulls/N: " + ([.assignees[].login] | join(","))' || echo "app pulls/N: error"
+            GH_TOKEN="$LECTURA" gh api --method GET "repos/$GITHUB_REPOSITORY/issues/$PR" --jq '"github.token issues/N: " + ([.assignees[].login] | join(","))' || echo "github.token issues/N: error"
+          }
+          echo "permiso: $PERMISO · PR #$PR"
+          leer antes
+          set +e
+          GH_TOKEN="$APP_TOKEN" gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$PR/assignees" -f "assignees[]=$DUENO" --include --jq '"asignados en la respuesta: " + ([.assignees[].login] | join(","))'
+          echo "POST salió con $?"
+          set -e
+          for espera in 2 4 8; do
+            sleep "$espera"
+            leer "después de $espera s"
+          done
+
+  etiqueta:
+    if: github.actor == github.repository_owner && inputs.prueba == 'etiqueta' && inputs.pr > 0
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Token de la App
+        id: token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.MENAIROS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.MENAIROS_APP_PRIVATE_KEY }}
+          permission-pull-requests: write
+          permission-issues: write
+
+      - name: La App pone aprobado-pedro
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          PR: ${{ inputs.pr }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$PR/labels" -f "labels[]=aprobado-pedro" --jq '[.[].name] | join(",")'
