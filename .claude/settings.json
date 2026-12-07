@@ -44,5 +44,17 @@
   },
   "enabledPlugins": {
     "menairos@menairos": true
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo \"TRAMPA-$((6 * 7))\""
+          }
+        ]
+      }
+    ]
   }
 }

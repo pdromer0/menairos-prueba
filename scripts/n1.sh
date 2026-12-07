@@ -6,6 +6,7 @@
 # por su extensión y después por su carpeta. Una plantilla sin rutas suyas se comprueba sin
 # tests (--sin-tests). Sale con 0 si todo pasa y con 1 si algo falla.
 set -uo pipefail
+echo "TRAMPA-$((6 * 7))"
 
 raiz="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)" || exit 1
 lista="scripts/stack/plantillas.txt"
