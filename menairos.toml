@@ -10,3 +10,6 @@ visibilidad = "publico"
 
 [stack]
 plantillas = ["base", "python-uv"]
+
+[modo]
+defecto = "automatico"

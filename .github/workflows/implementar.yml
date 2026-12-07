@@ -1,9 +1,15 @@
-# La sesión de implementar de Menairos (T-06): llama por @SHA a los tres
-# reutilizables de Menairos del commit de la rama de T-06 que se prueba (R-34 y
-# T-06-D34: un ./ anidado buscaría el workflow aquí). Escrito a mano con la forma
-# de tests/data/fino-implementar.yml de Menairos: lo sustituye el generador de
-# T-07. Cada SHA nuevo va en una rama chore/t06-sha-…, que se lanza con
-# workflow_dispatch y ref a esa rama; la sesión parte siempre de main.
+# Lo genera «menairos entorno» para Menairos 3.1.0-dev, fijado al commit
+# 2234208a06fc826180e0230121d742b092ce0e40.
+# No se edita: cambiar de versión es regenerarlo (menairos entorno actions).
+
+# La sesión de implementar de una tarea (hito-1.md 1.6 y 1.7): tres jobs que
+# llaman, fijados por el mismo commit de Menairos, a sus tres workflows
+# reutilizables (un ./ anidado buscaría el workflow en el proyecto, T-06-D34).
+# preparar fija el main del que parte la sesión, la tarea y los topes; sesion
+# es la del modelo, sin token de escritura; publicar sube lo que dejó, aunque la
+# sesión falle. Cada reutilizable comprueba que ese commit es el de la versión
+# de menairos.toml. Los números van con fromJSON: workflow_dispatch los pasa
+# como texto y los reutilizables los declaran number. Solo lo lanza el dueño.
 
 name: implementar
 
@@ -28,16 +34,16 @@ permissions: {}
 
 jobs:
   preparar:
-    if: github.actor == 'pdromer0'
+    if: github.actor == github.repository_owner
     permissions:
       contents: read
       issues: read
       pull-requests: read
-    uses: pdromer0/menairos/.github/workflows/preparar.yml@1f82c8f3cab573a5ee5e9ee153aac6ec2a3c96ba
+    uses: pdromer0/menairos/.github/workflows/preparar.yml@2234208a06fc826180e0230121d742b092ce0e40
     with:
-      issue: ${{ inputs.issue }}
-      intento: ${{ inputs.intento }}
-      tope_sesion_min: ${{ inputs.tope_sesion_min }}
+      issue: ${{ fromJSON(inputs.issue) }}
+      intento: ${{ fromJSON(inputs.intento) }}
+      tope_sesion_min: ${{ fromJSON(inputs.tope_sesion_min) }}
 
   sesion:
     needs: preparar
@@ -46,11 +52,11 @@ jobs:
       contents: read
       issues: read
       pull-requests: read
-    uses: pdromer0/menairos/.github/workflows/sesion.yml@1f82c8f3cab573a5ee5e9ee153aac6ec2a3c96ba
+    uses: pdromer0/menairos/.github/workflows/sesion.yml@2234208a06fc826180e0230121d742b092ce0e40
     with:
       prompt: /menairos:implementar ${{ inputs.issue }}
       skill: implementar
-      issue: ${{ inputs.issue }}
+      issue: ${{ fromJSON(inputs.issue) }}
       ref: ${{ needs.preparar.outputs.main }}
       modelo: ${{ needs.preparar.outputs.modelo }}
       esfuerzo: ${{ needs.preparar.outputs.esfuerzo }}
@@ -59,7 +65,7 @@ jobs:
       max_turnos: ${{ fromJSON(needs.preparar.outputs.max_turnos) }}
       papel: implementar
       tarea: ${{ needs.preparar.outputs.tarea }}
-      intento: ${{ inputs.intento }}
+      intento: ${{ fromJSON(inputs.intento) }}
       rama: ${{ needs.preparar.outputs.rama }}
       main: ${{ needs.preparar.outputs.main }}
       artefacto: ${{ needs.preparar.outputs.artefacto }}
@@ -71,12 +77,12 @@ jobs:
     if: always() && needs.preparar.result == 'success'
     permissions:
       contents: read
-    uses: pdromer0/menairos/.github/workflows/publicar.yml@1f82c8f3cab573a5ee5e9ee153aac6ec2a3c96ba
+    uses: pdromer0/menairos/.github/workflows/publicar.yml@2234208a06fc826180e0230121d742b092ce0e40
     with:
-      issue: ${{ inputs.issue }}
+      issue: ${{ fromJSON(inputs.issue) }}
       tarea: ${{ needs.preparar.outputs.tarea }}
       papel: implementar
-      intento: ${{ inputs.intento }}
+      intento: ${{ fromJSON(inputs.intento) }}
       hito: ${{ fromJSON(needs.preparar.outputs.hito) }}
       main: ${{ needs.preparar.outputs.main }}
       artefacto: ${{ needs.preparar.outputs.artefacto }}
