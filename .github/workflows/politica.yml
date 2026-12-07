@@ -1,5 +1,5 @@
 # Lo genera «menairos entorno» para Menairos 3.1.0-dev, fijado al commit
-# f8a7f0fa8fc047c03cf4b6a71c0cfe5bffe36b5e.
+# a6386fa5bedd4c11690a83816d730b5261afe9d5.
 # No se edita: cambiar de versión es regenerarlo (menairos entorno actions).
 
 # El check politica de cada PR de la App (hito-1.md 2.2, T-09): un job que llama,
@@ -12,10 +12,10 @@
 # aprobado-pedro (las demás etiquetas no lanzan nada). pull_request_target lee
 # este fichero de la rama por defecto, no del PR: una rama del modelo no cambia
 # lo que se ejecuta. Solo los PR de la App (su login y el id de su bot), desde
-# este repositorio. Un cálculo por PR a la vez, sin cortar el que corre: cada uno
-# lee el estado entero, y el pendiente más nuevo sustituye al anterior. La
-# concurrencia va en el job, después de su if, para que una etiqueta ajena no
-# entre en el grupo.
+# este repositorio y contra la rama por defecto. Un cálculo por PR a la vez, sin
+# cortar el que corre: cada uno lee el estado entero, y el pendiente más nuevo
+# sustituye al anterior. La concurrencia va en el job, después de su if, para
+# que una etiqueta ajena no entre en el grupo.
 
 name: politica
 
@@ -31,6 +31,7 @@ jobs:
       github.event.pull_request.user.login == 'menairos-agente[bot]'
       && github.event.pull_request.user.id == 362780672
       && github.event.pull_request.head.repo.full_name == github.repository
+      && github.event.pull_request.base.ref == github.event.repository.default_branch
       && ((github.event.action != 'labeled' && github.event.action != 'unlabeled')
       || github.event.label.name == 'aprobado-pedro')
     concurrency:
@@ -40,7 +41,7 @@ jobs:
       contents: read
       issues: read
       pull-requests: read
-    uses: pdromer0/menairos/.github/workflows/calcular-politica.yml@f8a7f0fa8fc047c03cf4b6a71c0cfe5bffe36b5e
+    uses: pdromer0/menairos/.github/workflows/calcular-politica.yml@a6386fa5bedd4c11690a83816d730b5261afe9d5
     with:
       pr: ${{ github.event.pull_request.number }}
       sha: ${{ github.event.pull_request.head.sha }}
