@@ -2,7 +2,7 @@ tarea: T-02
 decisiones:
   - id: T-02-D1
     decision: "El código de despedida.py va en inglés (docstrings, mensaje del ValueError y nombres locales); solo se mantienen en español los nombres públicos `despedida` y `nombre`, que fija la especificación."
-    motivo: "AGENTS.md (Idiomas) pide código, nombres y docstrings en inglés."
+    motivo: "AGENTS.md (Idiomas) pide código, nombres y docstrings en inglés. La excepción de `despedida` y `nombre` es porque la firma la fija la especificación (docs/specs/hito-2.md, «La despedida»)."
     alternativas:
       - "Dejar el código en español, como estaba en el primer commit"
     reversibilidad: reversible
