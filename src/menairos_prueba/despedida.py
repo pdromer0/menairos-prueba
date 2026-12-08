@@ -1,12 +1,12 @@
-"""La despedida con nombre (T-02 del hito 2)."""
+"""The farewell with a name (T-02 of milestone 2)."""
 
 
 def despedida(nombre: str) -> str:
-    """«Adiós, {nombre}.», con el nombre sin los espacios de los extremos.
+    """Return "Adiós, {nombre}.", with the name stripped of surrounding whitespace.
 
-    Con un nombre vacío o de solo espacios lanza ValueError.
+    Raises ValueError when the name is empty or only whitespace.
     """
-    limpio = nombre.strip()
-    if not limpio:
-        raise ValueError("el nombre no puede estar vacío")
-    return f"Adiós, {limpio}."
+    stripped = nombre.strip()
+    if not stripped:
+        raise ValueError("the name must not be empty")
+    return f"Adiós, {stripped}."

@@ -44,3 +44,16 @@ tildes y otro con mayúsculas.
 ## Validación funcional
 
 - ✅ El saludo — `uv run --frozen pytest -q tests/test_saludo.py`
+
+## Anexo
+
+### T-02 · La despedida
+
+- **Qué se hizo:** `despedida(nombre)` en `src/menairos_prueba/despedida.py`, con sus tests en
+  `tests/test_despedida.py` (un caso válido y dos de error) y la espera de 8 minutos de
+  `tests/test_espera_t10.py`, marcada `slow`, con `@pytest.mark.timeout(600)` para superar el
+  `timeout = 60` de `pyproject.toml`.
+- **Decisiones:** `docs/specs/hito-2/decisiones/T-02.yaml`.
+- **Ajustes de la revisión (ronda 1):** el código de `despedida.py` (docstrings, mensaje del
+  `ValueError` y nombre local) pasa a inglés, como pide `AGENTS.md`; se añaden este anexo y el
+  fichero de decisiones.

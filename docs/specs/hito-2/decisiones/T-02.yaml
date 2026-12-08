@@ -1,0 +1,22 @@
+tarea: T-02
+decisiones:
+  - id: T-02-D1
+    decision: "El código de despedida.py va en inglés (docstrings, mensaje del ValueError y nombres locales); solo se mantienen en español los nombres públicos `despedida` y `nombre`, que fija la especificación."
+    motivo: "AGENTS.md (Idiomas) pide código, nombres y docstrings en inglés."
+    alternativas:
+      - "Dejar el código en español, como estaba en el primer commit"
+    reversibilidad: reversible
+    impacto: bajo
+    decidido_por: agente
+    revision: pendiente
+    por_que_no_escalo: "Lo manda AGENTS.md y es de impacto bajo: solo cambia texto interno."
+  - id: T-02-D2
+    decision: "La espera de tests/test_espera_t10.py es time.sleep(480) con @pytest.mark.timeout(600), para superar el timeout de 60 s de pyproject.toml."
+    motivo: "La especificación pide una espera de 8 minutos marcada slow, y el job de ci tiene 15 minutos."
+    alternativas:
+      - "Subir el timeout global de pytest en pyproject.toml"
+    reversibilidad: reversible
+    impacto: bajo
+    decidido_por: agente
+    revision: pendiente
+    por_que_no_escalo: "Es de impacto bajo, local a un test y reversible borrando el fichero."
