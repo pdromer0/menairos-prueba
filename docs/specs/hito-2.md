@@ -57,3 +57,10 @@ tildes y otro con mayúsculas.
 - **Ajustes de la revisión (ronda 1):** el código de `despedida.py` (docstrings, mensaje del
   `ValueError` y nombre local) pasa a inglés, como pide `AGENTS.md`; se añaden este anexo y el
   fichero de decisiones.
+
+### T-03 · La suma
+
+- **Qué se hizo:** `suma(a, b)` en `src/menairos_prueba/suma.py`, con sus tests en
+  `tests/test_suma.py`: un caso válido y cuatro de error (un `float` en la primera posición, un
+  `str` en la segunda y un `bool` en cada una).
+- **Decisiones:** `docs/specs/hito-2/decisiones/T-03.yaml`.

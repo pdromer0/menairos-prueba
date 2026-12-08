@@ -1,0 +1,12 @@
+tarea: T-03
+decisiones:
+  - id: T-03-D1
+    decision: "suma rechaza un bool con isinstance(value, bool) antes de isinstance(value, int); cualquier otra subclase de int se acepta."
+    motivo: "La especificación (docs/specs/hito-2.md, «La suma») pide TypeError con un argumento que no es int y dice que un bool tampoco vale; bool es subclase de int, así que isinstance(value, int) solo no basta."
+    alternativas:
+      - "type(value) is int, que rechazaría también otras subclases de int"
+    reversibilidad: reversible
+    impacto: bajo
+    decidido_por: agente
+    revision: pendiente
+    por_que_no_escalo: "Es de impacto bajo y sigue la letra de la especificación."
