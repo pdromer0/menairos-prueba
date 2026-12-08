@@ -1,5 +1,5 @@
 # Lo genera «menairos entorno» para Menairos 3.1.0-dev, fijado al commit
-# 1792345305473848f626b400f4880f7760f12d9a.
+# fa8d43908a04579d01d648aff90b386a38ab3a0d.
 # No se edita: cambiar de versión es regenerarlo (menairos entorno actions).
 
 # El issue de seguimiento de cada hito y su tabla de estado, sin modelo
@@ -8,10 +8,10 @@
 # marca, asignado al dueño) o reescribe su tabla; menairos estado da la misma.
 #
 # Se regenera cuando cambian las etiquetas o el estado de un issue (solo si lo
-# hace el dueño o la App), cuando acaba ci, implementar, revisar, politica o
-# fusion, y a mano (solo el dueño). Sin pull_request_target: con estos eventos,
-# GitHub lee este fichero de la rama por defecto, y el ci de un PR basta para
-# verlo abierto. Un PR cerrado sin fusionar se ve en el siguiente evento.
+# hace el dueño o la App), cuando acaba ci, implementar, revisar, politica,
+# fusion u orquestador, y a mano (solo el dueño). Sin pull_request_target: con
+# estos eventos, GitHub lee este fichero de la rama por defecto, y el ci de un
+# PR basta para verlo abierto. Un PR cerrado sin fusionar se ve en el siguiente evento.
 
 name: seguimiento
 
@@ -19,7 +19,7 @@ on:
   issues:
     types: [labeled, unlabeled, closed, reopened]
   workflow_run:
-    workflows: [ci, implementar, revisar, politica, fusion]
+    workflows: [ci, implementar, revisar, politica, fusion, orquestador]
     types: [completed]
   workflow_dispatch:
     inputs:
@@ -47,7 +47,7 @@ jobs:
       contents: read
       issues: read
       pull-requests: read
-    uses: pdromer0/menairos/.github/workflows/regenerar-seguimiento.yml@1792345305473848f626b400f4880f7760f12d9a
+    uses: pdromer0/menairos/.github/workflows/regenerar-seguimiento.yml@fa8d43908a04579d01d648aff90b386a38ab3a0d
     with:
       hito: ${{ inputs.hito || '' }}
       app-client-id: ${{ vars.MENAIROS_APP_CLIENT_ID }}
