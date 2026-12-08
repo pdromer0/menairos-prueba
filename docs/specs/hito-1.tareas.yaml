@@ -5,6 +5,8 @@ tareas:
   - id: T-01
     titulo: "El saludo de prueba"
     rama: docs/h1-saludo
+    critica: true
+    motivo_critica: "Retiene su PR en politica para poner la pausa antes de la fusión (R4 de T-11 de Menairos)"
     especificacion: ["hito-1.md#el-saludo"]
     criterios_aceptacion:
       - "El saludo se lee bien"
