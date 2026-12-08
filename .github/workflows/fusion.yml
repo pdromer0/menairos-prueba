@@ -1,5 +1,5 @@
 # Lo genera «menairos entorno» para Menairos 3.1.0-dev, fijado al commit
-# 7eb97f2232d4e4bdcdaa66d2ff9c26e91c6500e7.
+# 8b96d6f86e3ea1cad1f08898ac8325ee1c5d9b4b.
 # No se edita: cambiar de versión es regenerarlo (menairos entorno actions).
 
 # La fusión de cada PR de la App (hito-1.md 2.3, T-10): tres jobs que llaman,
@@ -52,7 +52,7 @@ jobs:
       contents: read
       issues: read
       pull-requests: read
-    uses: pdromer0/menairos/.github/workflows/fusionar.yml@7eb97f2232d4e4bdcdaa66d2ff9c26e91c6500e7
+    uses: pdromer0/menairos/.github/workflows/fusionar.yml@8b96d6f86e3ea1cad1f08898ac8325ee1c5d9b4b
     with:
       evento: ${{ github.event_name }}
       rama: ${{ github.event.workflow_run.head_branch }}
@@ -68,7 +68,7 @@ jobs:
       contents: read
       issues: read
       pull-requests: read
-    uses: pdromer0/menairos/.github/workflows/sesion.yml@7eb97f2232d4e4bdcdaa66d2ff9c26e91c6500e7
+    uses: pdromer0/menairos/.github/workflows/sesion.yml@8b96d6f86e3ea1cad1f08898ac8325ee1c5d9b4b
     with:
       prompt: /menairos:implementar ${{ needs.fusionar.outputs.issue }}
       skill: implementar
@@ -97,7 +97,7 @@ jobs:
     if: always() && needs.fusionar.result == 'success' && needs.fusionar.outputs.resultado == 'corregir'
     permissions:
       contents: read
-    uses: pdromer0/menairos/.github/workflows/publicar.yml@7eb97f2232d4e4bdcdaa66d2ff9c26e91c6500e7
+    uses: pdromer0/menairos/.github/workflows/publicar.yml@8b96d6f86e3ea1cad1f08898ac8325ee1c5d9b4b
     with:
       issue: ${{ fromJSON(needs.fusionar.outputs.issue) }}
       tarea: ${{ needs.fusionar.outputs.tarea }}
