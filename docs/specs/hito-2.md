@@ -64,3 +64,11 @@ tildes y otro con mayúsculas.
   `tests/test_suma.py`: un caso válido y cuatro de error (un `float` en la primera posición, un
   `str` en la segunda y un `bool` en cada una).
 - **Decisiones:** `docs/specs/hito-2/decisiones/T-03.yaml`.
+
+### T-05 · El registro
+
+- **Qué se hizo:** la línea `- T-05: el registro` al final de `docs/registro.md`, sin tocar las
+  que ya tenía `main`.
+- **Decisiones:** ninguna; la línea y su sitio los fija la especificación.
+- **Ajustes de la revisión (ronda 1):** `main` añadió `- t10-e4: …` al registro y chocó con la
+  línea de T-05. Se fusionó `main` y se conservaron las dos, con la de T-05 la última.
