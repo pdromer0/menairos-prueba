@@ -70,3 +70,5 @@ tildes y otro con mayúsculas.
 - **Qué se hizo:** la línea `- T-05: el registro` al final de `docs/registro.md`, sin tocar las
   que ya tenía `main`.
 - **Decisiones:** ninguna; la línea y su sitio los fija la especificación.
+- **Ajustes de la revisión (ronda 1):** `main` añadió `- t10-e4: …` al registro y chocó con la
+  línea de T-05. Se fusionó `main` y se conservaron las dos, con la de T-05 la última.
