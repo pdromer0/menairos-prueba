@@ -13,3 +13,51 @@ tareas:
       - "saludo(nombre) devuelve «Hola, {nombre}.», con el nombre sin los espacios de los extremos"
       - "Con un nombre vacío o de solo espacios, saludo lanza ValueError"
       - "tests/test_saludo.py tiene un caso de cada"
+  - id: T-02
+    titulo: "La despedida"
+    rama: feat/h2-despedida
+    area: saludo
+    critica: false
+    especificacion: ["hito-2.md#la-despedida"]
+    criterios_aceptacion:
+      - "despedida(nombre) devuelve «Adiós, {nombre}.», con el nombre sin los espacios de los extremos"
+      - "Con un nombre vacío o de solo espacios, despedida lanza ValueError"
+      - "tests/test_despedida.py tiene un caso de cada"
+      - "tests/test_espera_t10.py espera 8 minutos, marcado slow, para que ci acabe el último (E1 de T-10 de Menairos)"
+  - id: T-03
+    titulo: "La suma"
+    rama: feat/h2-suma
+    area: calculo
+    critica: true
+    motivo_critica: "Prueba la fusión con aprobado-pedro y CodeQL el último (E2 de T-10 de Menairos)"
+    especificacion: ["hito-2.md#la-suma"]
+    criterios_aceptacion:
+      - "suma(a, b) devuelve a + b para dos enteros"
+      - "Con un argumento que no es int (bool incluido), suma lanza TypeError"
+      - "tests/test_suma.py tiene un caso de cada"
+  - id: T-04
+    titulo: "El eco"
+    rama: feat/h2-eco
+    area: saludo
+    critica: false
+    especificacion: ["hito-2.md#el-eco"]
+    criterios_aceptacion:
+      - "eco(texto) devuelve el texto sin cambios"
+      - "tests/test_eco.py tiene un caso"
+  - id: T-05
+    titulo: "El registro"
+    rama: feat/h2-registro
+    area: documentacion
+    critica: false
+    especificacion: ["hito-2.md#el-registro"]
+    criterios_aceptacion:
+      - "docs/registro.md acaba con la línea «- T-05: el registro», sin quitar ninguna de las que ya tenga main"
+  - id: T-06
+    titulo: "Las vocales"
+    rama: feat/h2-vocales
+    area: calculo
+    critica: false
+    especificacion: ["hito-2.md#las-vocales"]
+    criterios_aceptacion:
+      - "cuenta_vocales(texto) cuenta las vocales del texto: a, e, i, o y u, con y sin tilde (y ü), en minúsculas y en mayúsculas"
+      - "tests/test_vocales.py tiene un caso con tildes y otro con mayúsculas"

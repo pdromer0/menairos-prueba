@@ -1,0 +1,63 @@
+# Arnés de T-10 de Menairos (E1 a E5): abre con el token de la App el PR de una
+# rama sintética del hito 2, como lo abriría el publicador, para que lo revise,
+# lo retenga y lo fusione el modo automático. Sin checkout y sin ejecutar nada
+# del repo. Solo lo lanza el dueño. Lo quita el PR que deja los finos en el
+# commit de squash de T-10.
+
+name: t10-pr
+
+on:
+  workflow_dispatch:
+    inputs:
+      rama:
+        description: La rama de la tarea (feat/h2-…)
+        required: true
+        type: string
+      issue:
+        description: El issue de la tarea (Closes)
+        required: true
+        type: number
+      titulo:
+        description: El título del PR
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  abrir:
+    if: github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Entradas
+        env:
+          RAMA: ${{ inputs.rama }}
+          ISSUE: ${{ inputs.issue }}
+          TITULO: ${{ inputs.titulo }}
+        run: |
+          fallo=0
+          [[ "$RAMA" =~ ^feat/h2-[a-z-]+$ ]] || { echo "rama no válida"; fallo=1; }
+          [[ "$ISSUE" =~ ^[1-9][0-9]*$ ]] || { echo "issue no válido"; fallo=1; }
+          [[ "$TITULO" =~ ^[A-Za-z0-9ÁÉÍÓÚÑáéíóúñ:,.()\ -]{1,80}$ ]] || { echo "título no válido"; fallo=1; }
+          exit "$fallo"
+
+      - name: Token de la App
+        id: token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.MENAIROS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.MENAIROS_APP_PRIVATE_KEY }}
+          permission-pull-requests: write
+
+      - name: El PR, abierto por la App
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          RAMA: ${{ inputs.rama }}
+          ISSUE: ${{ inputs.issue }}
+          TITULO: ${{ inputs.titulo }}
+        run: |
+          cuerpo="$(printf '## Closes\n\nCloses #%s\n\nPR de prueba de T-10 de Menairos: lo abre t10-pr.yml con el token de la App.\n' "$ISSUE")"
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pulls" \
+            -f "title=$TITULO" -f "head=$RAMA" -f base=main -f "body=$cuerpo" \
+            --jq '"PR #\(.number) de \(.user.login), cabeza \(.head.sha)"'
