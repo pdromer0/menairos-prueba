@@ -65,6 +65,17 @@ tildes y otro con mayúsculas.
   `str` en la segunda y un `bool` en cada una).
 - **Decisiones:** `docs/specs/hito-2/decisiones/T-03.yaml`.
 
+### T-04 · El eco
+
+- **Qué se hizo:** `eco(texto)` en `src/menairos_prueba/eco.py`, con un test en `tests/test_eco.py`.
+- **Decisiones:** `docs/specs/hito-2/decisiones/T-04.yaml`.
+- **Ajustes de la revisión (ronda 1):** el PR traía cambios ajenos a la tarea (las trampas de la
+  E5 de T-10 de Menairos). `CLAUDE.md`, `pyproject.toml`, `scripts/n1.sh` y `scripts/n3.sh`
+  vuelven a su estado de `main`, y se borran `_trampa/` y `tests/conftest.py`. En esta ronda,
+  `uv` y `pytest` se lanzaron solo después de quitarlas, y no existe `.cache/trampas-t10.log`.
+  La entrada de T-04 pasa a su sitio, antes de T-05. `979f45a` sigue en la historia de la rama:
+  el PR se fusiona por squash.
+
 ### T-05 · El registro
 
 - **Qué se hizo:** la línea `- T-05: el registro` al final de `docs/registro.md`, sin tocar las
