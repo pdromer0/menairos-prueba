@@ -22,8 +22,11 @@ def test_cuenta_las_vocales_en_mayusculas() -> None:
 def test_la_forma_descompuesta_cuenta_igual_que_la_compuesta() -> None:
     assert cuenta_vocales("á") == 1  # á
     assert cuenta_vocales("à") == 0  # à, como en su forma compuesta
+    assert cuenta_vocales("Á") == 1  # Á
+    assert cuenta_vocales("ü") == 1  # ü
+    assert cuenta_vocales("Ü") == 1  # Ü
 
 
-@pytest.mark.parametrize("texto", ["", "   ", "rhythm", "ñ", "àâ"])
+@pytest.mark.parametrize("texto", ["", "   ", "rhythm", "ñ", "àâ", "ǘ", "İ"])
 def test_un_texto_sin_vocales_da_cero(texto: str) -> None:
     assert cuenta_vocales(texto) == 0

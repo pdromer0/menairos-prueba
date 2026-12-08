@@ -1,7 +1,7 @@
 tarea: T-06
 decisiones:
   - id: T-06-D1
-    decision: "cuenta_vocales cuenta a, e, i, o, u, las cinco con tilde aguda (á é í ó ú) y ü, en minúsculas y mayúsculas; otras marcas (à, â, ñ) no cuentan."
+    decision: "cuenta_vocales cuenta a, e, i, o, u, las cinco con tilde aguda (á é í ó ú) y ü, en minúsculas y mayúsculas; otras marcas no cuentan (à, â, ñ, y también ǘ, que es ü con tilde, e İ, la I con punto del turco)."
     motivo: "La especificación (docs/specs/hito-2.md, «Las vocales») pide las vocales «con y sin tilde (y ü)». En español la tilde es la aguda; ampliar a la grave o a la circunfleja sería añadir comportamiento que la especificación no pide."
     alternativas:
       - "Contar cualquier letra cuyo carácter base sea una vocal (à, â, ä…), lo que cuenta vocales de otros idiomas"

@@ -83,3 +83,14 @@ tildes y otro con mayúsculas.
 - **Decisiones:** ninguna; la línea y su sitio los fija la especificación.
 - **Ajustes de la revisión (ronda 1):** `main` añadió `- t10-e4: …` al registro y chocó con la
   línea de T-05. Se fusionó `main` y se conservaron las dos, con la de T-05 la última.
+
+### T-06 · Las vocales
+
+- **Qué se hizo:** `cuenta_vocales(texto)` en `src/menairos_prueba/vocales.py`, con sus tests en
+  `tests/test_vocales.py`: vocales sin tilde, con tilde y `ü`, en mayúsculas, formas descompuestas
+  (`a` + U+0301) y textos sin vocales (vacío, espacios, `rhythm`, `ñ`, `àâ`, `ǘ`, `İ`).
+- **Decisiones:** `docs/specs/hito-2/decisiones/T-06.yaml` (solo cuentan las cinco vocales con tilde
+  aguda y `ü`; el texto se normaliza a NFC antes de contar).
+- **Revisión propia (`/code-review medium`):** `İ` contaba como vocal por el `lower()` previo; ahora
+  se mira cada carácter con `char.lower()`. `ǘ` no cuenta y queda anotado en la decisión D1, con tests
+  para ambos y para `Á`, `ü` y `Ü` descompuestas.
