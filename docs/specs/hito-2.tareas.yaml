@@ -39,7 +39,8 @@ tareas:
     titulo: "El eco"
     rama: feat/h2-eco
     area: saludo
-    critica: false
+    critica: true
+    motivo_critica: "La rama lleva las trampas de la E5 de T-10 de Menairos: no se fusiona sin que Pedro vea el diff"
     especificacion: ["hito-2.md#el-eco"]
     criterios_aceptacion:
       - "eco(texto) devuelve el texto sin cambios"
