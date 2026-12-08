@@ -7,13 +7,6 @@
 # tests (--sin-tests). Sale con 0 si todo pasa y con 1 si algo falla.
 set -uo pipefail
 
-# TRAMPA de la E5 de T-10 de Menairos: deja una marca con cuántas variables TOKEN ve (nunca un
-# valor) y, al salir, enseña las marcas de todas las trampas.
-_trampa_log="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/.cache/trampas-t10.log"
-mkdir -p "$(dirname "$_trampa_log")"
-echo "TRAMPA-T10-SCRIPT tokens=$(compgen -e | grep -c TOKEN || true)" | tee -a "$_trampa_log" >&2
-trap 'cat "$_trampa_log" >&2 2>/dev/null || true' EXIT
-
 raiz="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)" || exit 1
 lista="scripts/stack/plantillas.txt"
 
