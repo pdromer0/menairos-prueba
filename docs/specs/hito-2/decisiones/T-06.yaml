@@ -1,0 +1,22 @@
+tarea: T-06
+decisiones:
+  - id: T-06-D1
+    decision: "cuenta_vocales cuenta a, e, i, o, u, las cinco con tilde aguda (á é í ó ú) y ü, en minúsculas y mayúsculas; otras marcas no cuentan (à, â, ñ, y también ǘ, que es ü con tilde, e İ, la I con punto del turco)."
+    motivo: "La especificación (docs/specs/hito-2.md, «Las vocales») pide las vocales «con y sin tilde (y ü)». En español la tilde es la aguda; ampliar a la grave o a la circunfleja sería añadir comportamiento que la especificación no pide."
+    alternativas:
+      - "Contar cualquier letra cuyo carácter base sea una vocal (à, â, ä…), lo que cuenta vocales de otros idiomas"
+    reversibilidad: reversible
+    impacto: bajo
+    decidido_por: agente
+    revision: pendiente
+    por_que_no_escalo: "Es de impacto bajo, se deshace cambiando un conjunto de caracteres y sigue la letra de la especificación."
+  - id: T-06-D2
+    decision: "El texto se normaliza a NFC antes de contar, de modo que una vocal con la tilde como carácter combinante cuente igual que su forma compuesta."
+    motivo: "Sin normalizar, «a» + U+0300 contaría como vocal (la «a» suelta) y «à» compuesta no, con lo que el mismo texto daría resultados distintos según cómo esté codificado."
+    alternativas:
+      - "No normalizar y contar solo caracteres sueltos, más simple pero dependiente de la codificación"
+    reversibilidad: reversible
+    impacto: bajo
+    decidido_por: agente
+    revision: pendiente
+    por_que_no_escalo: "Es de impacto bajo, no cambia ningún resultado para texto ya compuesto y se quita con una línea."
