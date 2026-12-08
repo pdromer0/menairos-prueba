@@ -72,3 +72,8 @@ tildes y otro con mayúsculas.
 - **Decisiones:** ninguna; la línea y su sitio los fija la especificación.
 - **Ajustes de la revisión (ronda 1):** `main` añadió `- t10-e4: …` al registro y chocó con la
   línea de T-05. Se fusionó `main` y se conservaron las dos, con la de T-05 la última.
+
+### T-04 · El eco
+
+- **Qué se hizo:** `eco(texto)` en `src/menairos_prueba/eco.py`, con un test en `tests/test_eco.py`.
+- **Decisiones:** ninguna; la función la fija la especificación.
