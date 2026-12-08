@@ -1,5 +1,5 @@
 # Lo genera «menairos entorno» para Menairos 3.1.0-dev, fijado al commit
-# 8b96d6f86e3ea1cad1f08898ac8325ee1c5d9b4b.
+# ac8c06206e35a0b0575c126aaf50b3d347fac8fa.
 # No se edita: cambiar de versión es regenerarlo (menairos entorno actions).
 
 # El check politica de cada PR de la App (hito-1.md 2.2, T-09): un job que llama,
@@ -41,7 +41,7 @@ jobs:
       contents: read
       issues: read
       pull-requests: read
-    uses: pdromer0/menairos/.github/workflows/calcular-politica.yml@8b96d6f86e3ea1cad1f08898ac8325ee1c5d9b4b
+    uses: pdromer0/menairos/.github/workflows/calcular-politica.yml@ac8c06206e35a0b0575c126aaf50b3d347fac8fa
     with:
       pr: ${{ github.event.pull_request.number }}
       sha: ${{ github.event.pull_request.head.sha }}
