@@ -1,5 +1,5 @@
 # Lo genera «menairos entorno» para Menairos 3.1.0-dev, fijado al commit
-# ac8c06206e35a0b0575c126aaf50b3d347fac8fa.
+# fa8d43908a04579d01d648aff90b386a38ab3a0d.
 # No se edita: cambiar de versión es regenerarlo (menairos entorno actions).
 
 # La sesión de implementar de una tarea (hito-1.md 1.6 y 1.7): tres jobs que
@@ -10,6 +10,8 @@
 # sesión falle. Cada reutilizable comprueba que ese commit es el de la versión
 # de menairos.toml. Los números van con fromJSON: workflow_dispatch los pasa
 # como texto y los reutilizables los declaran number. Solo lo lanza el dueño.
+# sesion.yml comprueba antes el tope diario (T-11): en el límite no hay sesión
+# ni publicar, solo su error en el log.
 
 name: implementar
 
@@ -39,7 +41,7 @@ jobs:
       contents: read
       issues: read
       pull-requests: read
-    uses: pdromer0/menairos/.github/workflows/preparar.yml@ac8c06206e35a0b0575c126aaf50b3d347fac8fa
+    uses: pdromer0/menairos/.github/workflows/preparar.yml@fa8d43908a04579d01d648aff90b386a38ab3a0d
     with:
       issue: ${{ fromJSON(inputs.issue) }}
       intento: ${{ fromJSON(inputs.intento) }}
@@ -49,11 +51,12 @@ jobs:
     needs: preparar
     if: needs.preparar.outputs.seguir == 'true'
     permissions:
+      actions: read
       checks: read
       contents: read
       issues: read
       pull-requests: read
-    uses: pdromer0/menairos/.github/workflows/sesion.yml@ac8c06206e35a0b0575c126aaf50b3d347fac8fa
+    uses: pdromer0/menairos/.github/workflows/sesion.yml@fa8d43908a04579d01d648aff90b386a38ab3a0d
     with:
       prompt: /menairos:implementar ${{ inputs.issue }}
       skill: implementar
@@ -75,10 +78,15 @@ jobs:
 
   publicar:
     needs: [preparar, sesion]
-    if: always() && needs.preparar.result == 'success'
+    # Sin publicar si el tope diario no dejó arrancar la sesión (o no se pudo
+    # contar): no hay intento que dar por fallido (T-11).
+    if: >-
+      always() && needs.preparar.result == 'success'
+      && needs.sesion.outputs.tope != 'agotado'
+      && needs.sesion.outputs.tope != 'ilegible'
     permissions:
       contents: read
-    uses: pdromer0/menairos/.github/workflows/publicar.yml@ac8c06206e35a0b0575c126aaf50b3d347fac8fa
+    uses: pdromer0/menairos/.github/workflows/publicar.yml@fa8d43908a04579d01d648aff90b386a38ab3a0d
     with:
       issue: ${{ fromJSON(inputs.issue) }}
       tarea: ${{ needs.preparar.outputs.tarea }}
