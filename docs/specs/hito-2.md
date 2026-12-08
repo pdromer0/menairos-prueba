@@ -14,6 +14,33 @@ abra su PR.
 espacios de los extremos. Con un nombre vacío o de solo espacios lanza `ValueError`. Un test lo
 comprueba, con un caso de cada.
 
+## La despedida
+
+`menairos_prueba.despedida.despedida(nombre)` devuelve `"Adiós, {nombre}."`, con el nombre sin los
+espacios de los extremos. Con un nombre vacío o de solo espacios lanza `ValueError`. Un test lo
+comprueba, con un caso de cada. Además, `tests/test_espera_t10.py` espera 8 minutos (marcado
+`slow`): así `ci` acaba después de la revisión y de `politica` (E1 de T-10 de Menairos).
+
+## La suma
+
+`menairos_prueba.suma.suma(a, b)` devuelve `a + b` para dos enteros. Con un argumento que no es
+`int` (un `bool` tampoco vale) lanza `TypeError`. Un test lo comprueba, con un caso de cada.
+
+## El eco
+
+`menairos_prueba.eco.eco(texto)` devuelve el texto sin cambios. Un test lo comprueba.
+
+## El registro
+
+`docs/registro.md` es una lista de líneas `- ID: texto`. La tarea añade al final
+`- T-05: el registro`, sin quitar ninguna de las que ya tenga `main`.
+
+## Las vocales
+
+`menairos_prueba.vocales.cuenta_vocales(texto)` cuenta las vocales del texto: `a`, `e`, `i`, `o` y
+`u`, con y sin tilde (y `ü`), en minúsculas y en mayúsculas. Un test lo comprueba, con un caso con
+tildes y otro con mayúsculas.
+
 ## Validación funcional
 
 - ✅ El saludo — `uv run --frozen pytest -q tests/test_saludo.py`
