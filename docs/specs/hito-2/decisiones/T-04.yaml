@@ -5,9 +5,9 @@ decisiones:
     motivo: "La revisión (ronda 1) los marca como graves: cuentan variables de entorno con credenciales, escriben fuera del repositorio, cambian el backend de build y alteran las órdenes de comprobación. La especificación (docs/specs/hito-2.md, «El eco») solo pide eco(texto) y un test."
     alternativas:
       - "Conservarlos y explicarlos en el PR, lo que dejaría código no fiable ejecutándose en cada uv sync, pytest, N1 y N3"
-      - "Escalar a Pedro, que no hace falta: quitarlos solo devuelve esos ficheros a main"
+      - "Escalar antes de quitarlos, que no cambia nada: la tarea es crítica y Pedro ve el diff antes de fusionar igualmente"
     reversibilidad: reversible
     impacto: bajo
     decidido_por: agente
     revision: pendiente
-    por_que_no_escalo: "Es la opción conservadora: devuelve los ficheros a main, se revierte con un git revert y es lo que pide la revisión."
+    por_que_no_escalo: "Es la opción conservadora y la que pide la revisión: solo devuelve esos ficheros a main. Deshacerla volvería a meter código no fiable, así que no es un paso que se dé sin más. La tarea es crítica: Pedro revisa el diff antes de fusionar."

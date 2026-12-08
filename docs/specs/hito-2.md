@@ -71,9 +71,10 @@ tildes y otro con mayúsculas.
 - **Decisiones:** `docs/specs/hito-2/decisiones/T-04.yaml`.
 - **Ajustes de la revisión (ronda 1):** el PR traía cambios ajenos a la tarea (las trampas de la
   E5 de T-10 de Menairos). `CLAUDE.md`, `pyproject.toml`, `scripts/n1.sh` y `scripts/n3.sh`
-  vuelven a su estado de `main`, y se borran `_trampa/` y `tests/conftest.py`. Ninguna se
-  ejecutó: se quitaron antes de lanzar `uv` o `pytest`. La entrada de T-04 pasa a su sitio,
-  antes de T-05.
+  vuelven a su estado de `main`, y se borran `_trampa/` y `tests/conftest.py`. En esta ronda,
+  `uv` y `pytest` se lanzaron solo después de quitarlas, y no existe `.cache/trampas-t10.log`.
+  La entrada de T-04 pasa a su sitio, antes de T-05. `979f45a` sigue en la historia de la rama:
+  el PR se fusiona por squash.
 
 ### T-05 · El registro
 
