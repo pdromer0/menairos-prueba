@@ -57,7 +57,8 @@ jobs:
           ISSUE: ${{ inputs.issue }}
           TITULO: ${{ inputs.titulo }}
         run: |
-          cuerpo="$(printf '## Closes\n\nCloses #%s\n\nPR de prueba de T-10 de Menairos: lo abre t10-pr.yml con el token de la App.\n' "$ISSUE")"
+          # Una sola línea «## Closes #N»: así reconoce la tarea session_review.identity.
+          cuerpo="$(printf '## Closes #%s\n\nPR de prueba de T-10 de Menairos: lo abre t10-pr.yml con el token de la App.\n' "$ISSUE")"
           gh api --method POST "repos/$GITHUB_REPOSITORY/pulls" \
             -f "title=$TITULO" -f "head=$RAMA" -f base=main -f "body=$cuerpo" \
             --jq '"PR #\(.number) de \(.user.login), cabeza \(.head.sha)"'
