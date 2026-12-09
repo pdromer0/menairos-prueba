@@ -134,3 +134,7 @@ la respuesta de Pedro (T-14 de Menairos).
   línea de T-08. Se fusionó `main` y se conservaron las dos, con la de T-08 la última. La
   comprobación de D1 contra ese `main` (su registro más la línea de T-08, byte a byte) pasa, y
   falla con la de T-08 antes de `t14-c1` o sin la línea de `main`.
+- **Ajustes de la revisión (ronda 2):** `main` añadió `- t14-c2: …` y volvió a chocar con la línea
+  de T-08. Se fusionó `main` y se conservaron las dos, con la de T-08 la última. La comprobación de
+  D1 contra ese `main` pasa, y falla con la de T-08 antes de `t14-c2`, sin la línea de `main`, sin
+  la de T-08 o con un marcador de conflicto.
