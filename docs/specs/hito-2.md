@@ -142,4 +142,5 @@ la respuesta de Pedro (T-14 de Menairos).
 - **Ajustes de la revisión (ronda 1 tras el escalado):** `main` añadió `- t14-c3: …` y, sin rondas
   automáticas, la tarea escaló. Pedro respondió «A, deja la línea de T-08 la última» (D2). Se
   fusionó `main` y se conservaron las dos, con la de T-08 la última. La comprobación de D1 contra
-  ese `main` pasa, y falla con la de T-08 antes de `t14-c3` o sin la línea de `main`.
+  ese `main` pasa, y falla con la de T-08 antes de `t14-c3`, sin la línea de `main`, sin la de
+  T-08 o con un marcador de conflicto.
