@@ -119,3 +119,14 @@ la respuesta de Pedro (T-14 de Menairos).
   respuesta.
 - **Revisión propia (`/code-review medium`):** sin hallazgos. Las versiones incorrectas (devolver
   «Bienvenido.» y quitar el punto final) hacen fallar el test.
+
+### T-08 · El registro de las rondas
+
+- **Qué se hizo:** la línea `- T-08: el registro de las rondas` al final de `docs/registro.md`, sin
+  tocar las que ya tenía `main`.
+- **Decisiones:** `docs/specs/hito-2/decisiones/T-08.yaml` (D1: sin test automático; la línea se
+  comprueba a mano contra el `main` de cada sesión o ronda).
+- **Revisión propia (`/code-review high`):** sin fallos; se precisó el motivo de D1 para que no
+  pareciera rebajar el criterio de que la de T-08 sea la última línea. Las versiones incorrectas
+  (la línea al principio de la lista, en lugar de la de T-05 o con punto final) hacen fallar la
+  comprobación.
