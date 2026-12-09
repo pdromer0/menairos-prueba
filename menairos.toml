@@ -15,4 +15,4 @@ plantillas = ["base", "python-uv"]
 defecto = "automatico"
 
 [guardarrailes]
-sesiones_dia = 30
+sesiones_dia = 2
