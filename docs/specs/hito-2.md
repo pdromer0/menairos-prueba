@@ -119,3 +119,28 @@ la respuesta de Pedro (T-14 de Menairos).
   respuesta.
 - **Revisión propia (`/code-review medium`):** sin hallazgos. Las versiones incorrectas (devolver
   «Bienvenido.» y quitar el punto final) hacen fallar el test.
+
+### T-08 · El registro de las rondas
+
+- **Qué se hizo:** la línea `- T-08: el registro de las rondas` al final de `docs/registro.md`, sin
+  tocar las que ya tenía `main`.
+- **Decisiones:** `docs/specs/hito-2/decisiones/T-08.yaml` (D1: sin test automático; la línea se
+  comprueba a mano contra el `main` de cada sesión o ronda. D2: la respuesta de Pedro al
+  escalado).
+- **Revisión propia (`/code-review high`):** sin fallos; se precisó el motivo de D1 para que no
+  pareciera rebajar el criterio de que la de T-08 sea la última línea. Las versiones incorrectas
+  (la línea al principio de la lista, en lugar de la de T-05 o con punto final) hacen fallar la
+  comprobación.
+- **Ajustes de la revisión (ronda 1):** `main` añadió `- t14-c1: …` al registro y chocó con la
+  línea de T-08. Se fusionó `main` y se conservaron las dos, con la de T-08 la última. La
+  comprobación de D1 contra ese `main` (su registro más la línea de T-08, byte a byte) pasa, y
+  falla con la de T-08 antes de `t14-c1` o sin la línea de `main`.
+- **Ajustes de la revisión (ronda 2):** `main` añadió `- t14-c2: …` y volvió a chocar con la línea
+  de T-08. Se fusionó `main` y se conservaron las dos, con la de T-08 la última. La comprobación de
+  D1 contra ese `main` pasa, y falla con la de T-08 antes de `t14-c2`, sin la línea de `main`, sin
+  la de T-08 o con un marcador de conflicto.
+- **Ajustes de la revisión (ronda 1 tras el escalado):** `main` añadió `- t14-c3: …` y, sin rondas
+  automáticas, la tarea escaló. Pedro respondió «A, deja la línea de T-08 la última» (D2). Se
+  fusionó `main` y se conservaron las dos, con la de T-08 la última. La comprobación de D1 contra
+  ese `main` pasa, y falla con la de T-08 antes de `t14-c3`, sin la línea de `main`, sin la de
+  T-08 o con un marcador de conflicto.
