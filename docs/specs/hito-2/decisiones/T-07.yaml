@@ -1,0 +1,12 @@
+tarea: T-07
+decisiones:
+  - id: T-07-D1
+    decision: "bienvenida() devuelve «Te damos la bienvenida.» (la opción B)."
+    motivo: "Respuesta de Pedro al escalado"
+    alternativas:
+      - "A: «Bienvenido.»"
+    reversibilidad: reversible
+    impacto: bajo
+    decidido_por: pedro
+    respuesta: "https://github.com/pdromer0/menairos-prueba/issues/64#issuecomment-7553544210"
+    revision: pendiente
