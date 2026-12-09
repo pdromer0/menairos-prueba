@@ -1,0 +1,13 @@
+tarea: T-08
+decisiones:
+  - id: T-08-D1
+    decision: "Sin test automático del registro: la línea de T-08 se comprueba a mano, comparando docs/registro.md con el de la base más la línea nueva, byte a byte."
+    motivo: "La especificación (docs/specs/hito-2.md, «El registro de T-08») no pide test, y T-05 tampoco lo tuvo. Un test que exija que la de T-08 sea la última línea fallaría en cuanto main u otra tarea añada la suya, que es justo lo que provocan las rondas de T-14 de Menairos."
+    alternativas:
+      - "Un test en tests/ que exija que docs/registro.md acabe con la línea de T-08"
+      - "Un test que solo exija que la línea esté en el fichero, en cualquier posición"
+    reversibilidad: reversible
+    impacto: bajo
+    decidido_por: agente
+    revision: pendiente
+    por_que_no_escalo: "Es de impacto bajo, sigue el precedente de T-05 y un test se puede añadir después sin tocar el registro."
