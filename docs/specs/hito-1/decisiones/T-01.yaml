@@ -13,7 +13,7 @@ decisiones:
     por_que_no_escalo: "Es de impacto bajo: solo afecta a un texto de prueba."
   - id: T-01-D2
     decision: "El saludo es la primera línea de README.md, fundido con la frase que ya tenía: «¡Hola! Este es el repo de pruebas de Menairos: contenido desechable, nada personal.»"
-    motivo: "README.md es lo primero que se lee del repo. Un saludo en su propia línea repetiría la frase de debajo («Repo de pruebas de Menairos…») y se leería peor."
+    motivo: "README.md es lo primero que se lee del repo. Una sola frase que saluda y presenta el repo se lee mejor que un «¡Hola!» suelto seguido de otra línea corta, y no cambia lo que el README ya decía."
     alternativas:
       - "Un fichero aparte, docs/saludo.md"
       - "El saludo en una línea propia, encima de la frase que ya había"
