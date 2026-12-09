@@ -62,3 +62,23 @@ tareas:
     criterios_aceptacion:
       - "cuenta_vocales(texto) cuenta las vocales del texto: a, e, i, o y u, con y sin tilde (y ü), en minúsculas y en mayúsculas"
       - "tests/test_vocales.py tiene un caso con tildes y otro con mayúsculas"
+  - id: T-07
+    titulo: "La bienvenida"
+    rama: feat/h2-bienvenida
+    area: saludo
+    critica: false
+    especificacion: ["hito-2.md#la-bienvenida"]
+    criterios_aceptacion:
+      - "bienvenida() devuelve el texto que eligió Pedro al responder al escalado"
+      - "tests/test_bienvenida.py lo comprueba"
+      - "La decisión del texto va con decidido_por: pedro y la respuesta de Pedro"
+  - id: T-08
+    titulo: "El registro de las rondas"
+    rama: feat/h2-registro-rondas
+    depende_de: [T-07]
+    area: documentacion
+    critica: true
+    motivo_critica: "Retiene el PR para provocar las rondas por conflicto y el escalado de la tercera (T-14 de Menairos)"
+    especificacion: ["hito-2.md#el-registro-de-t-08"]
+    criterios_aceptacion:
+      - "docs/registro.md acaba con la línea «- T-08: el registro de las rondas», sin quitar ninguna de las que ya tenga main"
