@@ -11,3 +11,13 @@ decisiones:
     decidido_por: agente
     revision: pendiente
     por_que_no_escalo: "Es de impacto bajo, la especificación no pide test (T-05, la tarea análoga, tampoco lo tiene) y uno se puede añadir después sin tocar el registro."
+  - id: T-08-D2
+    decision: "A: se lanza corregir sobre la cabeza del PR (ronda nueva) y, al resolver el conflicto con main, la línea de T-08 queda la última de docs/registro.md, tras la de t14-c3."
+    motivo: "Respuesta de Pedro al escalado"
+    alternativas:
+      - "B: Pedro arregla él la rama del PR y la cabeza nueva se revisa de nuevo"
+    reversibilidad: reversible
+    impacto: bajo
+    decidido_por: pedro
+    respuesta: "https://github.com/pdromer0/menairos-prueba/issues/65#issuecomment-7555375946"
+    revision: pendiente
