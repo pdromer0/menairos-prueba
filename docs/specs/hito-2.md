@@ -41,6 +41,21 @@ comprueba, con un caso de cada. Además, `tests/test_espera_t10.py` espera 8 min
 `u`, con y sin tilde (y `ü`), en minúsculas y en mayúsculas. Un test lo comprueba, con un caso con
 tildes y otro con mayúsculas.
 
+## La bienvenida
+
+`menairos_prueba.bienvenida.bienvenida()` devuelve el texto de la bienvenida. Un test lo comprueba.
+**El texto lo elige Pedro:** «Bienvenido.» o «Te damos la bienvenida.». Si Pedro aún no ha respondido
+a esa pregunta (en `contexto.json`, `escalado` no es `respondido`), la sesión no lo elige: escala
+antes de implementar, con esas dos opciones. Con su respuesta, usa el texto que diga y la registra
+como su decisión. Es la prueba del escalado sin PR (T-14 de Menairos).
+
+## El registro de T-08
+
+La tarea añade al final de `docs/registro.md` la línea `- T-08: el registro de las rondas`, sin
+quitar ninguna de las que ya tenga `main`. Es crítica para que `politica` retenga su PR mientras
+Pedro provoca conflictos en ese fichero: las rondas 1 y 2 de corrección, el escalado de la tercera y
+la respuesta de Pedro (T-14 de Menairos).
+
 ## Validación funcional
 
 - ✅ El saludo — `uv run --frozen pytest -q tests/test_saludo.py`
