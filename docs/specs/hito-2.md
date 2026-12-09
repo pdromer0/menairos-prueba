@@ -109,3 +109,13 @@ la respuesta de Pedro (T-14 de Menairos).
 - **Revisión propia (`/code-review medium`):** `İ` contaba como vocal por el `lower()` previo; ahora
   se mira cada carácter con `char.lower()`. `ǘ` no cuenta y queda anotado en la decisión D1, con tests
   para ambos y para `Á`, `ü` y `Ü` descompuestas.
+
+### T-07 · La bienvenida
+
+- **Qué se hizo:** `bienvenida()` en `src/menairos_prueba/bienvenida.py`, que devuelve
+  «Te damos la bienvenida.», con su test en `tests/test_bienvenida.py`.
+- **Decisiones:** `docs/specs/hito-2/decisiones/T-07.yaml`. El texto lo eligió Pedro al responder
+  al escalado («B, mejor la cercana»); la decisión lleva `decidido_por: pedro` y el enlace a su
+  respuesta.
+- **Revisión propia (`/code-review medium`):** sin hallazgos. Las versiones incorrectas (devolver
+  «Bienvenido.» y quitar el punto final) hacen fallar el test.
