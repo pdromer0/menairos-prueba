@@ -7,4 +7,5 @@ Una línea por cambio, en orden.
 - T-05: el registro
 - t14-c1: línea de main que choca con la de T-08 (ronda 1)
 - t14-c2: línea de main que choca con la de T-08 (ronda 2)
+- t14-c3: línea de main que choca con la de T-08 (la tercera: escala)
 - T-08: el registro de las rondas
