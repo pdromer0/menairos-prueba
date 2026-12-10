@@ -10,3 +10,4 @@ Una línea por cambio, en orden.
 - t14-c3: línea de main que choca con la de T-08 (la tercera: escala)
 - T-08: el registro de las rondas
 - T-09: el reintento
+- T-10: la red de seguridad
