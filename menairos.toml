@@ -13,3 +13,11 @@ plantillas = ["base", "python-uv"]
 
 [modo]
 defecto = "automatico"
+
+# Solo para las pruebas reales de T-13 de Menairos (el repaso): el PR al squash
+# los devuelve a 24 y 3.
+[escalado]
+recordatorio_horas = 1
+
+[guardarrailes]
+repaso_horas = 1

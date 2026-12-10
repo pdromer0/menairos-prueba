@@ -56,6 +56,20 @@ quitar ninguna de las que ya tenga `main`. Es crítica para que `politica` reten
 Pedro provoca conflictos en ese fichero: las rondas 1 y 2 de corrección, el escalado de la tercera y
 la respuesta de Pedro (T-14 de Menairos).
 
+## El reintento de T-09
+
+La tarea añade al final de `docs/registro.md` la línea `- T-09: el reintento`, sin quitar ninguna
+de las que ya tenga `main`. Sirve para probar el repaso (T-13 de Menairos): su sesión se corta dos
+veces, el repaso la relanza con un escalón de modelo y escala al segundo fallo; después se corta su
+revisión y el repaso la relanza.
+
+## La red de seguridad de T-10
+
+La tarea añade al final de `docs/registro.md` la línea `- T-10: la red de seguridad`, sin quitar
+ninguna de las que ya tenga `main`. Es crítica para que `politica` retenga su PR mientras Pedro
+desactiva el fino `fusion`: con los cuatro checks en verde y sin ningún evento, lo fusiona el job de
+fusión que lanza el repaso (T-13 de Menairos).
+
 ## Validación funcional
 
 - ✅ El saludo — `uv run --frozen pytest -q tests/test_saludo.py`

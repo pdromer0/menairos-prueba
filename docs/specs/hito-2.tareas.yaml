@@ -82,3 +82,21 @@ tareas:
     especificacion: ["hito-2.md#el-registro-de-t-08"]
     criterios_aceptacion:
       - "docs/registro.md acaba con la línea «- T-08: el registro de las rondas», sin quitar ninguna de las que ya tenga main"
+  - id: T-09
+    titulo: "El reintento"
+    rama: feat/h2-reintento
+    area: documentacion
+    critica: false
+    especificacion: ["hito-2.md#el-reintento-de-t-09"]
+    criterios_aceptacion:
+      - "docs/registro.md acaba con la línea «- T-09: el reintento», sin quitar ninguna de las que ya tenga main"
+  - id: T-10
+    titulo: "La red de seguridad"
+    rama: feat/h2-red-de-seguridad
+    depende_de: [T-09]
+    area: documentacion
+    critica: true
+    motivo_critica: "Retiene el PR mientras Pedro desactiva el fino fusion, para la red de seguridad del repaso (T-13 de Menairos)"
+    especificacion: ["hito-2.md#la-red-de-seguridad-de-t-10"]
+    criterios_aceptacion:
+      - "docs/registro.md acaba con la línea «- T-10: la red de seguridad», sin quitar ninguna de las que ya tenga main"
