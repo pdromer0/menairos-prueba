@@ -1,0 +1,23 @@
+tarea: T-10
+decisiones:
+  - id: T-10-D1
+    decision: "Sin test automático del registro: que docs/registro.md acabe con la línea de T-10 sin perder ninguna de main se comprueba a mano, contra el main de cada sesión, con una comparación byte a byte."
+    motivo: "La especificación (docs/specs/hito-2.md, «La red de seguridad de T-10») no pide test. El criterio vale para el PR de T-10: una vez fusionado, la siguiente tarea que añada su línea al registro haría fallar un test que exija que la de T-10 sea la última."
+    alternativas:
+      - "Un test en tests/ que exija que docs/registro.md acabe con la línea de T-10"
+      - "Un test que solo exija que la línea esté en el fichero, en cualquier posición"
+    reversibilidad: reversible
+    impacto: bajo
+    decidido_por: agente
+    revision: pendiente
+    por_que_no_escalo: "Es de impacto bajo, la especificación no pide test (T-05, T-08 y T-09, las tareas análogas, tampoco lo tienen) y uno se puede añadir después sin tocar el registro."
+  - id: T-10-D2
+    decision: "A: se lanza otro intento (el 3) con la respuesta de Pedro y dos intentos nuevos; sin pista añadida, la tarea se hace como dice la especificación."
+    motivo: "Respuesta de Pedro al escalado"
+    alternativas:
+      - "B: Pedro hace él la tarea y la tarea sigue con él"
+    reversibilidad: reversible
+    impacto: bajo
+    decidido_por: pedro
+    respuesta: "https://github.com/pdromer0/menairos-prueba/issues/73#issuecomment-7583222435"
+    revision: pendiente
