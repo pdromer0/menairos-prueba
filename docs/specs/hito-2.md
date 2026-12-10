@@ -153,8 +153,23 @@ fusión que lanza el repaso (T-13 de Menairos).
   de T-08. Se fusionó `main` y se conservaron las dos, con la de T-08 la última. La comprobación de
   D1 contra ese `main` pasa, y falla con la de T-08 antes de `t14-c2`, sin la línea de `main`, sin
   la de T-08 o con un marcador de conflicto.
+
 - **Ajustes de la revisión (ronda 1 tras el escalado):** `main` añadió `- t14-c3: …` y, sin rondas
   automáticas, la tarea escaló. Pedro respondió «A, deja la línea de T-08 la última» (D2). Se
   fusionó `main` y se conservaron las dos, con la de T-08 la última. La comprobación de D1 contra
   ese `main` pasa, y falla con la de T-08 antes de `t14-c3`, sin la línea de `main`, sin la de
   T-08 o con un marcador de conflicto.
+
+### T-09 · El reintento
+
+- **Qué se hizo:** la línea `- T-09: el reintento` al final de `docs/registro.md`, sin tocar las
+  que ya tenía `main`.
+- **Decisiones:** `docs/specs/hito-2/decisiones/T-09.yaml` (D1: sin test automático; la línea se
+  comprueba a mano contra el `main` de cada sesión).
+- **Revisión propia (`/code-review medium`, antes de abrir el PR):** sin hallazgos. La
+  comprobación byte a byte (el registro de `main` más la línea de T-09) pasa, y falla con la línea
+  al principio, con punto final o sin la de T-08.
+- **Ajustes de la revisión (ronda 1):** la entrada de T-09 se había insertado dentro de la de
+  T-08, antes de su apartado «ronda 1 tras el escalado», y le atribuía un escalado y una D2 que no
+  tuvo. Se devolvió ese apartado a T-08 y la entrada de T-09 quedó al final del anexo. Se unificó
+  en D1 la redacción «contra el `main` de cada sesión».
