@@ -173,3 +173,14 @@ fusión que lanza el repaso (T-13 de Menairos).
   T-08, antes de su apartado «ronda 1 tras el escalado», y le atribuía un escalado y una D2 que no
   tuvo. Se devolvió ese apartado a T-08 y la entrada de T-09 quedó al final del anexo. Se unificó
   en D1 la redacción «contra el `main` de cada sesión».
+
+### T-10 · La red de seguridad
+
+- **Qué se hizo:** la línea `- T-10: la red de seguridad` al final de `docs/registro.md`, sin tocar
+  las que ya tenía `main`.
+- **Decisiones:** `docs/specs/hito-2/decisiones/T-10.yaml` (D1: sin test automático; la línea se
+  comprueba a mano contra el `main` de cada sesión. D2: Pedro respondió «A» al escalado del repaso,
+  tras dos intentos sin PR, y se relanzó la tarea en el intento 3).
+- **Revisión propia (`/code-review high`, antes de abrir el PR):** sin fallos; solo faltaba esta
+  entrada. La comprobación byte a byte (el registro de `main` más la línea de T-10) pasa, y falla
+  con la línea al principio, con punto final, sin la de T-09, sin salto de línea final o duplicada.
