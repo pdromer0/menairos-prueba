@@ -166,9 +166,9 @@ fusión que lanza el repaso (T-13 de Menairos).
   que ya tenía `main`.
 - **Decisiones:** `docs/specs/hito-2/decisiones/T-09.yaml` (D1: sin test automático; la línea se
   comprueba a mano contra el `main` de cada sesión).
-- **Revisión propia (`/code-review medium`):** sin hallazgos. La comprobación byte a byte (el
-  registro de `main` más la línea de T-09) pasa, y falla con la línea al principio, con punto final
-  o sin la de T-08.
+- **Revisión propia (`/code-review medium`, antes de abrir el PR):** sin hallazgos. La
+  comprobación byte a byte (el registro de `main` más la línea de T-09) pasa, y falla con la línea
+  al principio, con punto final o sin la de T-08.
 - **Ajustes de la revisión (ronda 1):** la entrada de T-09 se había insertado dentro de la de
   T-08, antes de su apartado «ronda 1 tras el escalado», y le atribuía un escalado y una D2 que no
   tuvo. Se devolvió ese apartado a T-08 y la entrada de T-09 quedó al final del anexo. Se unificó
