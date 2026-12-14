@@ -1,5 +1,5 @@
 # Lo genera «menairos entorno» para Menairos 3.1.0-dev, fijado al commit
-# 9000fb39c638a01666792f1caf609393075cb547.
+# 9636e11bf793c8a3b11cc8d6eda2a05c61154508.
 # No se edita: cambiar de versión es regenerarlo (menairos entorno actions).
 
 # La revisión de cada PR de la App (hito-1.md 2.1, T-08): tres jobs que llaman,
@@ -38,7 +38,7 @@ jobs:
       issues: read
       pull-requests: read
       checks: read
-    uses: pdromer0/menairos/.github/workflows/preparar-revision.yml@9000fb39c638a01666792f1caf609393075cb547
+    uses: pdromer0/menairos/.github/workflows/preparar-revision.yml@9636e11bf793c8a3b11cc8d6eda2a05c61154508
     with:
       pr: ${{ github.event.pull_request.number }}
       sha: ${{ github.event.pull_request.head.sha }}
@@ -52,7 +52,7 @@ jobs:
       contents: read
       issues: read
       pull-requests: read
-    uses: pdromer0/menairos/.github/workflows/sesion.yml@9000fb39c638a01666792f1caf609393075cb547
+    uses: pdromer0/menairos/.github/workflows/sesion.yml@9636e11bf793c8a3b11cc8d6eda2a05c61154508
     with:
       prompt: /menairos:revisar ${{ needs.preparar.outputs.issue }}
       skill: revisar
@@ -78,7 +78,7 @@ jobs:
     if: always() && needs.preparar.result == 'success' && needs.preparar.outputs.seguir == 'true'
     permissions:
       contents: read
-    uses: pdromer0/menairos/.github/workflows/publicar.yml@9000fb39c638a01666792f1caf609393075cb547
+    uses: pdromer0/menairos/.github/workflows/publicar.yml@9636e11bf793c8a3b11cc8d6eda2a05c61154508
     with:
       issue: ${{ fromJSON(needs.preparar.outputs.issue) }}
       tarea: ${{ needs.preparar.outputs.tarea }}
