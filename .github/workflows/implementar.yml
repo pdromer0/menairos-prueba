@@ -1,5 +1,5 @@
 # Lo genera «menairos entorno» para Menairos 3.1.0-dev, fijado al commit
-# 7fdfe113299dfa4f9f4141446126f4902f009989.
+# 291ecc3911b51c38dc3a3f66b41dab31e03c3d4b.
 # No se edita: cambiar de versión es regenerarlo (menairos entorno actions).
 
 # La sesión de implementar de una tarea (hito-1.md 1.6 y 1.7): tres jobs que
@@ -41,7 +41,7 @@ jobs:
       contents: read
       issues: read
       pull-requests: read
-    uses: pdromer0/menairos/.github/workflows/preparar.yml@7fdfe113299dfa4f9f4141446126f4902f009989
+    uses: pdromer0/menairos/.github/workflows/preparar.yml@291ecc3911b51c38dc3a3f66b41dab31e03c3d4b
     with:
       issue: ${{ fromJSON(inputs.issue) }}
       intento: ${{ fromJSON(inputs.intento) }}
@@ -56,7 +56,7 @@ jobs:
       contents: read
       issues: read
       pull-requests: read
-    uses: pdromer0/menairos/.github/workflows/sesion.yml@7fdfe113299dfa4f9f4141446126f4902f009989
+    uses: pdromer0/menairos/.github/workflows/sesion.yml@291ecc3911b51c38dc3a3f66b41dab31e03c3d4b
     with:
       prompt: /menairos:implementar ${{ inputs.issue }}
       skill: implementar
@@ -86,7 +86,7 @@ jobs:
       && needs.sesion.outputs.tope != 'ilegible'
     permissions:
       contents: read
-    uses: pdromer0/menairos/.github/workflows/publicar.yml@7fdfe113299dfa4f9f4141446126f4902f009989
+    uses: pdromer0/menairos/.github/workflows/publicar.yml@291ecc3911b51c38dc3a3f66b41dab31e03c3d4b
     with:
       issue: ${{ fromJSON(inputs.issue) }}
       tarea: ${{ needs.preparar.outputs.tarea }}
