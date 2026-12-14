@@ -4,7 +4,7 @@
 
 Cambia `Versión: pendiente` por la versión que se publica (`X.Y.Z`): la etiqueta y la Release serán `vX.Y.Z`.
 
-Versión: pendiente
+Versión: 0.2.0
 
 ## Decisiones marcadas
 
