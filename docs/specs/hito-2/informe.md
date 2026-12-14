@@ -114,7 +114,7 @@ Sin disparo: 38 sesiones de las tareas.
 
 ## Desviaciones y pendientes
 
-Ninguna.
+La comprobación del saludo (V1) falla porque el #19 (T-01) se cerró sin implementar; es un caso preparado para las pruebas reales del cierre de T-18 de Menairos.
 
 ## Disparadores del método
 
