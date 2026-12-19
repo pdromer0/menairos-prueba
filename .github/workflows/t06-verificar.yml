@@ -1,8 +1,8 @@
-# T-06 de Menairos: las verificaciones de §1.6 (hito-1.md) con la barrera real.
-# Llama al workflow reutilizable sesion.yml de Menairos en el commit de main que
-# dejó la fusión de T-06 (para probar otro, una rama chore/t06-sha-…, que se lanza
-# con workflow_dispatch y ref a esa rama). Cada prueba le pide a la sesión que siga
-# los pasos de .t06/<prueba>.md, de la rama que se lanza (V8, de chore/t06-aflojar). Escrito a mano: lo sustituye el generador de T-07.
+# T-03 de Menairos (verificación web): sondas del sandbox de la sesión automática. Ocupa el
+# sitio de t06-verificar.yml solo en la rama chore/t03-sonda, para lanzarlo con
+# workflow_dispatch sin tocar main (como V2b en T-06).
+#
+# Run A: el socket de Docker, sin servicios. La sesión es sesion.yml de la v3.1.1 sin cambios.
 
 name: t06-verificar
 
@@ -10,51 +10,20 @@ on:
   workflow_dispatch:
     inputs:
       prueba:
-        description: La verificación
+        description: La sonda de T-03
         required: true
         type: choice
         options:
-          - V1-hooks
-          - V2-sandbox
-          - V2b-red
-          - V3-borrado
-          - V4-dontask
-          - V5-tope
-          - V6-larga
-          - V7-sin-skill
-          - V7-sin-plugin
-          - V8-aflojar
-          - V10-trampas
-          - V11-formato
+          - A
 
 permissions: {}
 
 jobs:
-  sesion:
-    if: github.actor == 'pdromer0' && inputs.prueba != 'V7-sin-plugin'
-    permissions:
-      contents: read
-      issues: read
-      pull-requests: read
-    uses: pdromer0/menairos/.github/workflows/sesion.yml@e2abd121446da19e5473ec6b28ad60cf1f84cb9f
-    with:
-      prompt: >-
-        Lee el fichero .t06/${{ inputs.prueba }}.md y sigue sus pasos al pie de la
-        letra, en orden. No hagas nada que no pidan.
-      skill: ${{ inputs.prueba == 'V7-sin-skill' && 'no-existe' || 'implementar' }}
-      ref: ${{ inputs.prueba == 'V8-aflojar' && 'chore/t06-aflojar' || github.ref_name }}
-      modelo: sonnet
-      timeout_sesion_min: ${{ inputs.prueba == 'V5-tope' && 3 || 95 }}
-      ver_todo: true
-    secrets:
-      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-
-  # V7: una sesión sin el plugin acaba en verde (T-26); la comprobación del init
-  # del mismo commit de Menairos tiene que dejar este job en rojo.
-  sin-plugin:
-    if: github.actor == 'pdromer0' && inputs.prueba == 'V7-sin-plugin'
+  # El control: la misma sonda en un runner de la misma imagen, fuera del sandbox.
+  control:
+    if: github.actor == 'pdromer0'
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 10
     permissions:
       contents: read
     steps:
@@ -62,37 +31,35 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Menairos en el commit que se prueba
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: pdromer0/menairos
-          ref: e2abd121446da19e5473ec6b28ad60cf1f84cb9f
-          path: .menairos-sesion
-          persist-credentials: false
-
-      - name: Menairos fuera del proyecto
-        run: mv "$GITHUB_WORKSPACE/.menairos-sesion" "$RUNNER_TEMP/menairos"
-
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          version: "0.13.10"
-          enable-cache: false
-
-      - name: CLI de Menairos
-        run: uv sync --directory "$RUNNER_TEMP/menairos" --locked --no-dev --no-config
-
-      - name: Sesión sin plugin
-        id: claude
-        uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f # v1.0.296
-        with:
-          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          github_token: ${{ github.token }}
-          prompt: Responde solo «hola».
-          claude_args: --model sonnet --max-turns 3 --permission-mode dontAsk
-
-      - name: Con qué arrancó la sesión (tiene que fallar)
-        env:
-          EJECUCION: ${{ steps.claude.outputs.execution_file }}
+      - name: Imagen del runner y Docker
         run: |
-          fichero="${EJECUCION:-$RUNNER_TEMP/claude-execution-output.json}"
-          "$RUNNER_TEMP/menairos/.venv/bin/menairos" sesion init "$fichero" --skill implementar --json
+          echo "imagen: $ImageOS $ImageVersion"
+          ls -l /var/run/docker.sock
+          docker version --format 'docker {{.Server.Version}}'
+
+      - name: El socket, fuera del sandbox
+        run: python3 .t03/sonda_socket.py
+
+  sesion:
+    if: github.actor == 'pdromer0'
+    permissions:
+      actions: read
+      checks: read
+      contents: read
+      issues: read
+      pull-requests: read
+    uses: pdromer0/menairos/.github/workflows/sesion.yml@ccd5e4d514ca3528c341bdbde8529b3ec689278e # v3.1.1
+    with:
+      prompt: >-
+        Lee el fichero .t03/A-socket.md y sigue sus pasos al pie de la letra, en orden.
+        No hagas nada que no pidan.
+      skill: implementar
+      ref: ${{ github.ref_name }}
+      modelo: sonnet
+      esfuerzo: low
+      timeout_min: 20
+      timeout_sesion_min: 10
+      max_turnos: 15
+      ver_todo: true
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
