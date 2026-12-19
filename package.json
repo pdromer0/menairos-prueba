@@ -1,0 +1,7 @@
+{
+  "name": "t03-sonda",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": { "test": "semver 1.2.3 -r \">=1.0.0\"" },
+  "devDependencies": { "semver": "7.7.3" }
+}

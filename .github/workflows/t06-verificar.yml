@@ -1,13 +1,6 @@
-# T-03 de Menairos (verificación web): sondas del sandbox de la sesión automática. Ocupa el
-# sitio de t06-verificar.yml solo en la rama chore/t03-sonda, para lanzarlo con
-# workflow_dispatch sin tocar main (como V2b en T-06).
-#
-# Run A: el socket de Docker, sin servicios. Run B: navegador, servidor propio y npm cerrado.
-# En los dos, la sesión es sesion.yml de la v3.1.1 sin cambios.
-
+# T-03 de Menairos, run C. Generado: copia del job sesion de sesion.yml@v3.1.1.
 name: t06-verificar
-
-on:
+'on':
   workflow_dispatch:
     inputs:
       prueba:
@@ -15,72 +8,345 @@ on:
         required: true
         type: choice
         options:
-          - A
-          - B
-
+        - C
 permissions: {}
-
 jobs:
-  # El control: la misma sonda en un runner de la misma imagen, fuera del sandbox.
-  control:
-    if: github.actor == 'pdromer0'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Imagen del runner y Docker
-        run: |
-          echo "imagen: $ImageOS $ImageVersion"
-          ls -l /var/run/docker.sock
-          docker version --format 'docker {{.Server.Version}}'
-
-      - name: El socket, fuera del sandbox
-        if: inputs.prueba == 'A'
-        run: python3 .t03/sonda_socket.py
-
-      - name: uv
-        if: inputs.prueba == 'B'
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          version: "0.13.10"
-          enable-cache: false
-
-      - name: Navegador, otra orden y npm, fuera del sandbox
-        if: inputs.prueba == 'B'
-        run: |
-          google-chrome --version
-          command -v chromium chromium-browser || true
-          uv sync --frozen
-          uv run --frozen python .t03/sonda_navegador.py
-          uv run --frozen python .t03/sonda_otra_orden.py servidor
-          uv run --frozen python .t03/sonda_otra_orden.py cliente
-          uv run --frozen python .t03/sonda_npm.py
-
   sesion:
-    if: github.actor == 'pdromer0'
+    name: C ${{ matrix.red }}
+    if: github.actor == 'pdromer0' && inputs.prueba == 'C'
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ 30 }}
     permissions:
-      actions: read
       checks: read
       contents: read
       issues: read
       pull-requests: read
-    uses: pdromer0/menairos/.github/workflows/sesion.yml@ccd5e4d514ca3528c341bdbde8529b3ec689278e # v3.1.1
-    with:
-      prompt: >-
-        Lee el fichero .t03/${{ inputs.prueba == 'A' && 'A-socket' || 'B-navegador' }}.md y sigue sus pasos al pie de la letra, en orden.
-        No hagas nada que no pidan.
-      skill: implementar
-      ref: ${{ github.ref_name }}
-      modelo: sonnet
-      esfuerzo: low
-      timeout_min: 20
-      timeout_sesion_min: 10
-      max_turnos: 15
-      ver_todo: true
-    secrets:
-      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+    env:
+      CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: '1'
+      CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: '1'
+      MENAIROS_CLI: /usr/local/lib/menairos/repo/.venv/bin/menairos
+    strategy:
+      fail-fast: false
+      matrix:
+        red:
+        - hoy
+        - ajustada
+    steps:
+    - name: Commit de Menairos
+      env:
+        MENAIROS_REPO: ${{ 'pdromer0/menairos' }}
+        MENAIROS_SHA: ${{ 'ccd5e4d514ca3528c341bdbde8529b3ec689278e' }}
+      run: "echo \"job.workflow_repository: $MENAIROS_REPO\"\necho \"job.workflow_sha: $MENAIROS_SHA\"\n{\n  echo \"### Menairos\"\n  echo\n  echo \"- job.workflow_repository: \\`$MENAIROS_REPO\\`\"\n  echo \"- job.workflow_sha: \\`$MENAIROS_SHA\\`\"\n} >> \"$GITHUB_STEP_SUMMARY\"\n"
+    - name: Entradas
+      env:
+        ENTRADA_SKILL: ${{ 'implementar' }}
+        ENTRADA_MODELO: ${{ 'sonnet' }}
+        ENTRADA_ESFUERZO: ${{ 'low' }}
+        ENTRADA_REF: ${{ github.ref_name }}
+        ENTRADA_PAPEL: ${{ '' }}
+        ENTRADA_TAREA: ${{ '' }}
+        ENTRADA_INTENTO: ${{ 0 }}
+        ENTRADA_ISSUE: ${{ 0 }}
+        ENTRADA_RAMA: ${{ '' }}
+        ENTRADA_MAIN: ${{ '' }}
+        ENTRADA_ARTEFACTO: ${{ '' }}
+        ENTRADA_SHA: ${{ '' }}
+        ENTRADA_PR: ${{ 0 }}
+        ENTRADA_CABEZA: ${{ '' }}
+        ENTRADA_MOTIVO: ${{ '' }}
+        ENTRADA_RONDA: ${{ 0 }}
+        ENTRADA_REVISION: ${{ 0 }}
+        EVENTO: ${{ github.event_name }}
+      run: "fallo=0\n# implementar, revisar, corregir y cerrar (T-18, con su identidad de cierre).\n[[ \"$ENTRADA_PAPEL\" =~ ^(|implementar|revisar|corregir|cerrar)$ ]] || { echo \"papel no válido\"; fallo=1; }\nif [ -n \"$ENTRADA_PAPEL\" ]; then\n  # Con papel, el artefacto necesita todas sus entradas.\n  [[ \"$ENTRADA_INTENTO\" =~ ^[1-9][0-9]*$ ]] || { echo \"falta el intento\"; fallo=1; }\n  [ -n \"$ENTRADA_MAIN\" ] || { echo \"falta main\"; fallo=1; }\n  [ -n \"$ENTRADA_ARTEFACTO\" ] || { echo \"falta el artefacto\"; fallo=1; }\n  [ \"$ENTRADA_ISSUE\" -gt 0 ] || { echo \"falta el issue\"; fallo=1; }\nfi\nif [ \"$ENTRADA_PAPEL\" = revisar ]; then\n  # Sin rama (no hay bundle); la tarea, o cierre en el PR de cierre.\n  [[ \"$ENTRADA_TAREA\" =~ ^(T-[0-9]{2,3}|cierre)$ ]] || { echo \"falta la tarea\"; fallo=1; }\n  [[ \"$ENTRADA_SHA\" =~ ^[0-9a-f]{40}$ ]] || { echo \"falta el sha revisado\"; fallo=1; }\n  [ \"$ENTRADA_PR\" -gt 0 ] || { echo \"falta el PR\"; fallo=1; }\n  [ -z \"$ENTRADA_RAMA\"\
+        \ ] || { echo \"revisar no lleva rama\"; fallo=1; }\nelse\n  [ -z \"$ENTRADA_SHA\" ] || { echo \"el sha solo va con revisar\"; fallo=1; }\nfi\nif [ \"$ENTRADA_PAPEL\" = corregir ]; then\n  # Nunca con un evento de PR: la acción copiaría ficheros en .claude-pr/.\n  [[ \"$EVENTO\" =~ ^(workflow_run|workflow_dispatch|schedule|issues)$ ]] || { echo \"corregir no corre con el evento $EVENTO\"; fallo=1; }\n  [[ \"$ENTRADA_CABEZA\" =~ ^[0-9a-f]{40}$ ]] || { echo \"falta la cabeza\"; fallo=1; }\n  [ \"$ENTRADA_PR\" -gt 0 ] || { echo \"falta el PR\"; fallo=1; }\n  [[ \"$ENTRADA_MOTIVO\" =~ ^(cambios|conflicto|revision-pedro)$ ]] || { echo \"motivo no válido\"; fallo=1; }\n  # El PR de cierre: sin rondas, con la revisión de Pedro (T-18, R-37).\n  if [ \"$ENTRADA_MOTIVO\" = revision-pedro ]; then\n    [ \"$ENTRADA_TAREA\" = cierre ] || { echo \"revision-pedro va con la tarea cierre\"; fallo=1; }\n    [ \"$ENTRADA_RONDA\" -eq 0 ] || { echo \"revision-pedro va sin ronda\"; fallo=1; }\n    [ \"\
+        $ENTRADA_REVISION\" -gt 0 ] || { echo \"falta la revisión de Pedro\"; fallo=1; }\n  else\n    [[ \"$ENTRADA_TAREA\" =~ ^T-[0-9]{2,3}$ ]] || { echo \"falta la tarea\"; fallo=1; }\n    [[ \"$ENTRADA_RONDA\" =~ ^[12]$ ]] || { echo \"ronda no válida\"; fallo=1; }\n  fi\n  [ -n \"$ENTRADA_RAMA\" ] || { echo \"falta la rama\"; fallo=1; }\nelse\n  [ -z \"$ENTRADA_CABEZA\" ] || { echo \"la cabeza solo va con corregir\"; fallo=1; }\n  [ -z \"$ENTRADA_MOTIVO\" ] || { echo \"el motivo solo va con corregir\"; fallo=1; }\n  [ \"$ENTRADA_RONDA\" -eq 0 ] || { echo \"la ronda solo va con corregir\"; fallo=1; }\nfi\nif [ \"$ENTRADA_MOTIVO\" != revision-pedro ]; then\n  [ \"$ENTRADA_REVISION\" -eq 0 ] || { echo \"la revisión solo va con revision-pedro\"; fallo=1; }\nfi\nif [[ \"$ENTRADA_PAPEL\" =~ ^(|implementar|cerrar)$ ]]; then\n  [ \"$ENTRADA_PR\" -eq 0 ] || { echo \"el PR solo va con revisar y corregir\"; fallo=1; }\nfi\nif [ \"$ENTRADA_PAPEL\" = implementar ]; then\n  [[ \"$ENTRADA_TAREA\" =~\
+        \ ^T-[0-9]{2,3}$ ]] || { echo \"falta la tarea\"; fallo=1; }\n  [ -n \"$ENTRADA_RAMA\" ] || { echo \"falta la rama\"; fallo=1; }\nfi\n# cerrar: la tarea fija de cierre y la rama de closing_branch (T-18).\nif [ \"$ENTRADA_PAPEL\" = cerrar ]; then\n  [ \"$ENTRADA_TAREA\" = cierre ] || { echo \"cerrar va con la tarea cierre\"; fallo=1; }\n  [[ \"$ENTRADA_RAMA\" =~ ^chore/h(0|[1-9][0-9]*)-cierre$ ]] || { echo \"cerrar va con la rama de cierre\"; fallo=1; }\nfi\n[[ -z \"$ENTRADA_TAREA\" || \"$ENTRADA_TAREA\" =~ ^(T-[0-9]{2,3}|cierre)$ ]] || { echo \"tarea no válida\"; fallo=1; }\n[[ -z \"$ENTRADA_RAMA\" || \"$ENTRADA_RAMA\" =~ ^[a-z]+/[A-Za-z0-9._/-]+$ ]] || { echo \"rama no válida\"; fallo=1; }\n[[ -z \"$ENTRADA_MAIN\" || \"$ENTRADA_MAIN\" =~ ^[0-9a-f]{40}$ ]] || { echo \"main no válido\"; fallo=1; }\n[[ -z \"$ENTRADA_ARTEFACTO\" || \"$ENTRADA_ARTEFACTO\" =~ ^[a-z0-9-]+$ ]] || { echo \"artefacto no válido\"; fallo=1; }\n[[ \"$ENTRADA_SKILL\" =~ ^[a-z][a-z0-9]*(-[a-z0-9]+)*$ ]] || { echo\
+        \ \"skill no válida\"; fallo=1; }\n[[ \"$ENTRADA_MODELO\" =~ ^[a-z][a-z0-9.-]*$ ]] || { echo \"modelo no válido\"; fallo=1; }\n[[ \"$ENTRADA_ESFUERZO\" =~ ^(low|medium|high)$ ]] || { echo \"esfuerzo no válido\"; fallo=1; }\n[[ -z \"$ENTRADA_REF\" || \"$ENTRADA_REF\" =~ ^[A-Za-z0-9._/-]+$ ]] || { echo \"ref no válida\"; fallo=1; }\nexit \"$fallo\"\n"
+    - name: El proyecto
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: ${{ github.ref_name }}
+        fetch-depth: 0
+        persist-credentials: false
+    - name: Menairos en el commit de este workflow
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: ${{ 'pdromer0/menairos' }}
+        ref: ${{ 'ccd5e4d514ca3528c341bdbde8529b3ec689278e' }}
+        path: .menairos-sesion
+        persist-credentials: false
+    - name: bubblewrap y socat (el sandbox de Linux)
+      run: 'sudo apt-get update -qq
+
+        sudo apt-get install -y --no-install-recommends bubblewrap socat
+
+        '
+    - name: Perfil de AppArmor de bubblewrap
+      run: "sudo tee /etc/apparmor.d/bwrap > /dev/null <<'PERFIL'\nabi <abi/4.0>,\ninclude <tunables/global>\n\nprofile bwrap /usr/bin/bwrap flags=(unconfined) {\n  userns,\n  include if exists <local/bwrap>\n}\nPERFIL\nsudo systemctl reload apparmor || sudo apparmor_parser -r /etc/apparmor.d/bwrap\ntest \"$(command -v bwrap)\" = /usr/bin/bwrap\n"
+    - name: uv
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+      with:
+        version: 0.13.10
+        enable-cache: false
+    - name: Menairos de root, fuera de lo que la sesión puede escribir
+      run: "sudo install -d -o \"$(id -u)\" -g \"$(id -g)\" -m 755 /usr/local/lib/menairos\nmv \"$GITHUB_WORKSPACE/.menairos-sesion\" /usr/local/lib/menairos/repo\nUV_PYTHON_INSTALL_DIR=/usr/local/lib/menairos/python \\\nUV_CACHE_DIR=\"$RUNNER_TEMP/uv-menairos\" \\\n  uv sync --directory /usr/local/lib/menairos/repo --locked --no-dev \\\n    --no-config --no-editable --managed-python\nrm -rf \"$RUNNER_TEMP/uv-menairos\"\nmkdir /usr/local/lib/menairos/casa\nsudo chown -R root:root /usr/local/lib/menairos\nsudo chmod -R go-w /usr/local/lib/menairos\ntest \"$(stat -c %U \"$MENAIROS_CLI\")\" = root\n\"$MENAIROS_CLI\" --version\necho \"/usr/local/lib/menairos/repo/.venv/bin\" >> \"$GITHUB_PATH\"\n"
+    - name: La versión de Menairos (job.workflow_sha)
+      env:
+        GH_TOKEN: ${{ github.token }}
+        MENAIROS_REPO: ${{ 'pdromer0/menairos' }}
+        MENAIROS_SHA: ${{ 'ccd5e4d514ca3528c341bdbde8529b3ec689278e' }}
+      run: "set +e\n\"$MENAIROS_CLI\" sesion version --sha \"$MENAIROS_SHA\" --menairos \"$MENAIROS_REPO\" --raiz \"$GITHUB_WORKSPACE\" > \"$RUNNER_TEMP/version.json\"\ncodigo=$?\nset -e\necho \"menairos sesion version salió con $codigo\"\nif [ \"$codigo\" -ne 2 ]; then\n  jq -r '.mensaje' \"$RUNNER_TEMP/version.json\"\n  aviso=\"$(jq -r '.aviso // empty' \"$RUNNER_TEMP/version.json\")\"\n  if [ -n \"$aviso\" ]; then\n    echo \"::warning title=Menairos::$aviso\"\n    echo \"- **Aviso:** $aviso\" >> \"$GITHUB_STEP_SUMMARY\"\n  fi\nfi\nexit \"$codigo\"\n"
+    - name: Dependencias del proyecto (antes de la sesión, que no tiene red)
+      if: ''''' != ''revisar'''
+      env:
+        UV_CACHE_DIR: ${{ github.workspace }}/.cache/uv
+      run: "if [ -f uv.lock ]; then\n  uv sync --frozen\nfi\n"
+    - name: T-03 · Servicios (paso sin modelo)
+      run: 'docker compose -f .t03/compose.yaml up -d --wait --wait-timeout 180
+
+        mkdir -p "$RUNNER_TEMP/vacio"
+
+        nohup python3 -m http.server 8999 --bind 127.0.0.1 --directory "$RUNNER_TEMP/vacio" >/dev/null 2>&1 &
+
+        sleep 2
+
+        docker compose -f .t03/compose.yaml ps
+
+        '
+    - name: T-03 · Dependencias de Node (paso sin modelo)
+      run: 'npm ci --ignore-scripts --no-audit --no-fund
+
+        npm test
+
+        '
+    - name: T-03 · Navegadores de Playwright (paso sin modelo)
+      run: 'uv run --frozen playwright install --with-deps chromium firefox
+
+        '
+    - name: T-03 · Control fuera del sandbox
+      run: 'echo "imagen: $ImageOS $ImageVersion"
+
+        uv run --frozen python .t03/sonda_localhost.py
+
+        uv run --frozen python .t03/sonda_socket.py
+
+        uv run --frozen python .t03/sonda_navegador.py
+
+        uv run --frozen python .t03/sonda_npm.py
+
+        '
+    - name: La cabeza revisada está en el repositorio
+      if: ''''' == ''revisar'''
+      env:
+        ENTRADA_SHA: ${{ '' }}
+      run: 'git -c core.hooksPath=/dev/null cat-file -e "$ENTRADA_SHA^{commit}"
+
+        '
+    - name: La rama del PR, sin sacarla
+      if: ''''' == ''corregir'''
+      env:
+        ENTRADA_RAMA: ${{ '' }}
+        ENTRADA_CABEZA: ${{ '' }}
+      run: 'git -c core.hooksPath=/dev/null cat-file -e "$ENTRADA_CABEZA^{commit}"
+
+        git -c core.hooksPath=/dev/null branch --no-track -- "$ENTRADA_RAMA" "$ENTRADA_CABEZA"
+
+        test "$(git -c core.hooksPath=/dev/null rev-parse "refs/heads/$ENTRADA_RAMA")" = "$ENTRADA_CABEZA"
+
+        '
+    - name: Ajustes de la sesión (la barrera)
+      env:
+        ENTRADA_PAPEL: ${{ '' }}
+      run: 'papel=implementar
+
+        if [[ "$ENTRADA_PAPEL" =~ ^(revisar|corregir|cerrar)$ ]]; then papel="$ENTRADA_PAPEL"; fi
+
+        "$MENAIROS_CLI" sesion ajustes --papel "$papel" --raiz "$GITHUB_WORKSPACE" --salida "$RUNNER_TEMP/menairos-ajustes.json"
+
+        sudo install -o root -g root -m 644 "$RUNNER_TEMP/menairos-ajustes.json" /usr/local/lib/menairos/ajustes.json
+
+        rm "$RUNNER_TEMP/menairos-ajustes.json"
+
+        '
+    - name: T-03 · Ajuste de red (solo con red=ajustada)
+      if: matrix.red == 'ajustada'
+      run: "ajustes=/usr/local/lib/menairos/ajustes.json\ncp \"$ajustes\" \"$RUNNER_TEMP/antes.json\"\njq '.sandbox.network.allowedDomains = [\"127.0.0.1:5432\", \"127.0.0.1:8000\"]\n    | .permissions.allow += [\"WebFetch(domain:registry.npmjs.org)\"]' \\\n  \"$RUNNER_TEMP/antes.json\" > \"$RUNNER_TEMP/despues.json\"\nsudo install -o root -g root -m 644 \"$RUNNER_TEMP/despues.json\" \"$ajustes\"\ndiff <(jq -S . \"$RUNNER_TEMP/antes.json\") <(jq -S . \"$ajustes\") || true\nrm \"$RUNNER_TEMP/antes.json\" \"$RUNNER_TEMP/despues.json\"\n"
+    - name: Contexto de la tarea
+      if: 0 != 0 && ('' != 'cierre' || '' == 'revisar')
+      env:
+        GH_TOKEN: ${{ github.token }}
+        ENTRADA_ISSUE: ${{ 0 }}
+        ENTRADA_PAPEL: ${{ '' }}
+      run: "mkdir -p .cache/menairos\nset +e\n\"$MENAIROS_CLI\" contexto \"$ENTRADA_ISSUE\" --json > .cache/menairos/contexto.json\ncodigo=$?\nset -e\necho \"menairos contexto salió con $codigo\"\n# Con 1 el JSON trae los motivos y la sesión los lee; con 2 no hay JSON.\n[ \"$codigo\" -ne 2 ]\n# Con revisar, sin comentarios ni escalado: los de la App los escribió la\n# sesión del modelo que hizo el PR que se revisa (T-08, T-14).\nif [ \"$ENTRADA_PAPEL\" = revisar ]; then\n  jq '.comentarios.validos = [] | .escalado = null' .cache/menairos/contexto.json > \"$RUNNER_TEMP/contexto.json\"\n  mv \"$RUNNER_TEMP/contexto.json\" .cache/menairos/contexto.json\nfi\n"
+    - name: Entradas de la sesión
+      if: ''''' != '''''
+      env:
+        ENTRADA_ISSUE: ${{ 0 }}
+        ENTRADA_TAREA: ${{ '' }}
+        ENTRADA_PAPEL: ${{ '' }}
+        ENTRADA_INTENTO: ${{ 0 }}
+        ENTRADA_RAMA: ${{ '' }}
+        ENTRADA_MAIN: ${{ '' }}
+        ENTRADA_SHA: ${{ '' }}
+        ENTRADA_PR: ${{ 0 }}
+        ENTRADA_CABEZA: ${{ '' }}
+        ENTRADA_MOTIVO: ${{ '' }}
+        ENTRADA_RONDA: ${{ 0 }}
+        ENTRADA_REVISION: ${{ 0 }}
+      run: "mkdir -p .cache/menairos/sesion\njq -n \\\n  --argjson issue \"$ENTRADA_ISSUE\" --arg tarea \"$ENTRADA_TAREA\" \\\n  --arg papel \"$ENTRADA_PAPEL\" --argjson intento \"$ENTRADA_INTENTO\" \\\n  --arg rama \"$ENTRADA_RAMA\" --arg main \"$ENTRADA_MAIN\" \\\n  --arg sha \"$ENTRADA_SHA\" --argjson pr \"$ENTRADA_PR\" \\\n  '{issue: $issue, tarea: $tarea, papel: $papel, intento: $intento, rama: $rama, main: $main, sha: $sha, pr: $pr}' \\\n  > .cache/menairos/sesion/entradas.json\n# Con corregir, de dónde parte la sesión y por qué (T-10).\nif [ \"$ENTRADA_PAPEL\" = corregir ]; then\n  jq --arg cabeza \"$ENTRADA_CABEZA\" --arg motivo \"$ENTRADA_MOTIVO\" \\\n    --argjson ronda \"$ENTRADA_RONDA\" \\\n    '. + {cabeza: $cabeza, motivo: $motivo, ronda: $ronda}' \\\n    .cache/menairos/sesion/entradas.json > \"$RUNNER_TEMP/entradas.json\"\n  mv \"$RUNNER_TEMP/entradas.json\" .cache/menairos/sesion/entradas.json\nfi\n# Con cerrar y su corrección, el hito (de la rama de cierre) y, en una\n\
+        # corrección, la revisión de Pedro (T-18). El revisar del PR de cierre\n# no tiene rama.\nif [ \"$ENTRADA_TAREA\" = cierre ] && [[ \"$ENTRADA_PAPEL\" =~ ^(cerrar|corregir)$ ]]; then\n  hito=\"${ENTRADA_RAMA#chore/h}\"\n  hito=\"${hito%-cierre}\"\n  [[ \"$hito\" =~ ^(0|[1-9][0-9]*)$ ]]\n  jq --argjson hito \"$hito\" --argjson revision \"$ENTRADA_REVISION\" \\\n    '. + {hito: $hito, revision: $revision}' \\\n    .cache/menairos/sesion/entradas.json > \"$RUNNER_TEMP/entradas.json\"\n  mv \"$RUNNER_TEMP/entradas.json\" .cache/menairos/sesion/entradas.json\nfi\n"
+    - name: Lo que pidió la revisión (menairos sesion cambios)
+      if: ''''' == ''corregir'' && '''' == ''cambios'''
+      env:
+        GH_TOKEN: ${{ github.token }}
+        ENTRADA_PR: ${{ 0 }}
+        ENTRADA_CABEZA: ${{ '' }}
+      run: "set +e\n\"$MENAIROS_CLI\" sesion cambios --repo \"$GITHUB_REPOSITORY\" --pr \"$ENTRADA_PR\" --cabeza \"$ENTRADA_CABEZA\" > \"$RUNNER_TEMP/cambios.json\"\ncodigo=$?\nset -e\n# Con 1, esa cabeza no tiene una revisión de la App que pida cambios: sin\n# ella, la sesión no sabría qué corregir.\nif [ \"$codigo\" -eq 1 ]; then\n  echo \"::error title=Menairos::la cabeza $ENTRADA_CABEZA no tiene una revisión de la App que pida cambios\"\nfi\n[ \"$codigo\" -eq 0 ] || exit \"$codigo\"\nmv \"$RUNNER_TEMP/cambios.json\" .cache/menairos/sesion/cambios.json\n"
+    - name: Lo que pidió Pedro (menairos sesion cambios --revision)
+      if: ''''' == ''corregir'' && '''' == ''revision-pedro'''
+      env:
+        GH_TOKEN: ${{ github.token }}
+        ENTRADA_PR: ${{ 0 }}
+        ENTRADA_REVISION: ${{ 0 }}
+        ENTRADA_CABEZA: ${{ '' }}
+      run: "set +e\n\"$MENAIROS_CLI\" sesion cambios --repo \"$GITHUB_REPOSITORY\" --pr \"$ENTRADA_PR\" --revision \"$ENTRADA_REVISION\" --raiz \"$GITHUB_WORKSPACE\" > \"$RUNNER_TEMP/cambios.json\"\ncodigo=$?\nset -e\nif [ \"$codigo\" -eq 1 ]; then\n  echo \"::error title=Menairos::$(jq -r '.motivo' \"$RUNNER_TEMP/cambios.json\")\"\nfi\n[ \"$codigo\" -eq 0 ] || exit \"$codigo\"\n[ \"$(jq -r '.cabeza' \"$RUNNER_TEMP/cambios.json\")\" = \"$ENTRADA_CABEZA\" ]\nmv \"$RUNNER_TEMP/cambios.json\" .cache/menairos/sesion/cambios.json\n"
+    - name: Los datos del informe (menairos informe --recoger)
+      if: ''''' == ''cerrar'''
+      env:
+        GH_TOKEN: ${{ github.token }}
+        ENTRADA_RAMA: ${{ '' }}
+      run: 'hito="${ENTRADA_RAMA#chore/h}"
+
+        hito="${hito%-cierre}"
+
+        [[ "$hito" =~ ^(0|[1-9][0-9]*)$ ]]
+
+        "$MENAIROS_CLI" informe "$hito" --raiz "$GITHUB_WORKSPACE" --recoger .cache/menairos/sesion/datos-informe.json
+
+        '
+    - name: Sesión
+      id: claude
+      timeout-minutes: ${{ 15 }}
+      uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f
+      with:
+        claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        github_token: ${{ github.token }}
+        allowed_bots: menairos-agente[bot]
+        bot_id: '362780672'
+        bot_name: menairos-agente[bot]
+        prompt: ${{ 'Lee el fichero .t03/C-servicios.md y sigue sus pasos al pie de la letra, en orden. No hagas nada que no pidan.' }}
+        plugin_marketplaces: /usr/local/lib/menairos/repo
+        plugins: menairos@menairos
+        show_full_output: ${{ true }}
+        claude_args: --settings /usr/local/lib/menairos/ajustes.json --setting-sources user --permission-mode dontAsk --strict-mcp-config --max-turns ${{ 25 }} --model ${{ 'sonnet' }} --effort ${{ 'low' }}
+    - name: Con qué arrancó la sesión
+      id: init
+      if: always()
+      continue-on-error: true
+      shell: /usr/bin/bash --noprofile --norc -eo pipefail {0}
+      env:
+        PATH: /usr/bin:/bin
+        HOME: /usr/local/lib/menairos/casa
+        PYTHONNOUSERSITE: '1'
+        EJECUCION: ${{ steps.claude.outputs.execution_file }}
+        ENTRADA_SKILL: ${{ 'implementar' }}
+      run: 'export PATH=/usr/bin:/bin
+
+        fichero="${EJECUCION:-$RUNNER_TEMP/claude-execution-output.json}"
+
+        /usr/local/lib/menairos/repo/.venv/bin/menairos sesion init "$fichero" --skill "$ENTRADA_SKILL" --json
+
+        '
+    - name: Carpeta del artefacto
+      id: artefacto
+      if: always() && '' != ''
+      shell: /usr/bin/bash --noprofile --norc -eo pipefail {0}
+      env:
+        PATH: /usr/bin:/bin
+        HOME: /usr/local/lib/menairos/casa
+      run: 'export PATH=/usr/bin:/bin
+
+        carpeta="$(mktemp -d "$RUNNER_TEMP/artefacto-XXXXXXXX")"
+
+        echo "carpeta=$carpeta" >> "$GITHUB_OUTPUT"
+
+        '
+    - name: salida.json final, con las métricas
+      if: always() && steps.artefacto.outcome == 'success'
+      continue-on-error: true
+      shell: /usr/bin/bash --noprofile --norc -eo pipefail {0}
+      env:
+        PATH: /usr/bin:/bin
+        HOME: /usr/local/lib/menairos/casa
+        PYTHONNOUSERSITE: '1'
+        EJECUCION: ${{ steps.claude.outputs.execution_file }}
+        CARPETA: ${{ steps.artefacto.outputs.carpeta }}
+        ENTRADA_PAPEL: ${{ '' }}
+        ENTRADA_SHA: ${{ '' }}
+      run: 'export PATH=/usr/bin:/bin
+
+        fichero="${EJECUCION:-$RUNNER_TEMP/claude-execution-output.json}"
+
+        # Con revisar, revision.sha es la cabeza que sacó el workflow (T-08).
+
+        opciones=()
+
+        if [ "$ENTRADA_PAPEL" = revisar ]; then opciones=(--sha "$ENTRADA_SHA"); fi
+
+        /usr/local/lib/menairos/repo/.venv/bin/menairos salida completar "$GITHUB_WORKSPACE/.cache/menairos/sesion/salida.json" --ejecucion "$fichero" --destino "$CARPETA" --raiz "$GITHUB_WORKSPACE" "${opciones[@]}"
+
+        '
+    - name: La rama, en un bundle
+      if: always() && steps.artefacto.outcome == 'success' && '' != ''
+      continue-on-error: true
+      shell: /usr/bin/bash --noprofile --norc -eo pipefail {0}
+      env:
+        PATH: /usr/bin:/bin
+        HOME: /usr/local/lib/menairos/casa
+        PYTHONNOUSERSITE: '1'
+        ENTRADA_RAMA: ${{ '' }}
+        ENTRADA_MAIN: ${{ '' }}
+        ENTRADA_CABEZA: ${{ '' }}
+        CARPETA: ${{ steps.artefacto.outputs.carpeta }}
+      run: 'export PATH=/usr/bin:/bin
+
+        # Con corregir, la rama tiene que avanzar desde la cabeza reservada.
+
+        opciones=()
+
+        if [ -n "$ENTRADA_CABEZA" ]; then opciones=(--cabeza="$ENTRADA_CABEZA"); fi
+
+        /usr/local/lib/menairos/repo/.venv/bin/menairos sesion bundle --proyecto "$GITHUB_WORKSPACE" --rama="$ENTRADA_RAMA" --main="$ENTRADA_MAIN" --salida "$CARPETA/rama.bundle" "${opciones[@]}"
+
+        '
+    - name: Lo que dejó la sesión en la raíz del proyecto
+      if: always()
+      shell: /usr/bin/bash --noprofile --norc -eo pipefail {0}
+      env:
+        PATH: /usr/bin:/bin
+        HOME: /usr/local/lib/menairos/casa
+      run: 'export PATH=/usr/bin:/bin
+
+        find "$GITHUB_WORKSPACE" -mindepth 1 -maxdepth 1 -printf ''%y %s %P\n'' | sort -k3 | cat -v
+
+        '
+    - name: El artefacto para el publicador
+      if: always() && steps.artefacto.outcome == 'success'
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      with:
+        name: ${{ '' }}
+        path: ${{ steps.artefacto.outputs.carpeta }}
+        if-no-files-found: ignore
+        include-hidden-files: false
+        retention-days: 7
+    - name: Sin el plugin o la skill, el job falla
+      if: always() && steps.init.outcome != 'success'
+      shell: /usr/bin/bash --noprofile --norc -eo pipefail {0}
+      env:
+        PATH: /usr/bin:/bin
+        HOME: /usr/local/lib/menairos/casa
+      run: 'echo "La sesión no arrancó, o no lo hizo con el plugin de Menairos, la skill pedida y un modo que no pregunta (ver los pasos de arriba)."
+
+        exit 1
+
+        '
