@@ -2,7 +2,8 @@
 # sitio de t06-verificar.yml solo en la rama chore/t03-sonda, para lanzarlo con
 # workflow_dispatch sin tocar main (como V2b en T-06).
 #
-# Run A: el socket de Docker, sin servicios. La sesión es sesion.yml de la v3.1.1 sin cambios.
+# Run A: el socket de Docker, sin servicios. Run B: navegador, servidor propio y npm cerrado.
+# En los dos, la sesión es sesion.yml de la v3.1.1 sin cambios.
 
 name: t06-verificar
 
@@ -15,6 +16,7 @@ on:
         type: choice
         options:
           - A
+          - B
 
 permissions: {}
 
@@ -38,7 +40,26 @@ jobs:
           docker version --format 'docker {{.Server.Version}}'
 
       - name: El socket, fuera del sandbox
+        if: inputs.prueba == 'A'
         run: python3 .t03/sonda_socket.py
+
+      - name: uv
+        if: inputs.prueba == 'B'
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.10"
+          enable-cache: false
+
+      - name: Navegador, otra orden y npm, fuera del sandbox
+        if: inputs.prueba == 'B'
+        run: |
+          google-chrome --version
+          command -v chromium chromium-browser || true
+          uv sync --frozen
+          uv run --frozen python .t03/sonda_navegador.py
+          uv run --frozen python .t03/sonda_otra_orden.py servidor
+          uv run --frozen python .t03/sonda_otra_orden.py cliente
+          uv run --frozen python .t03/sonda_npm.py
 
   sesion:
     if: github.actor == 'pdromer0'
@@ -51,7 +72,7 @@ jobs:
     uses: pdromer0/menairos/.github/workflows/sesion.yml@ccd5e4d514ca3528c341bdbde8529b3ec689278e # v3.1.1
     with:
       prompt: >-
-        Lee el fichero .t03/A-socket.md y sigue sus pasos al pie de la letra, en orden.
+        Lee el fichero .t03/${{ inputs.prueba == 'A' && 'A-socket' || 'B-navegador' }}.md y sigue sus pasos al pie de la letra, en orden.
         No hagas nada que no pidan.
       skill: implementar
       ref: ${{ github.ref_name }}

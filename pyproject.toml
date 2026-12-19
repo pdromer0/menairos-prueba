@@ -30,6 +30,7 @@ venv = ".venv"
 
 [dependency-groups]
 dev = [
+    "playwright>=1.66.1",
     "pre-commit>=4.7.0",
     "pyright[nodejs]>=1.1.414",
     "pytest>=9.2.0",
