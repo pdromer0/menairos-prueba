@@ -1,0 +1,24 @@
+[plantilla]
+nombre = "web-sonda"
+version = "1.0.0"
+tipo = "lenguaje"
+requiere = ["base"]
+
+[propiedad]
+extensiones = [".x"]
+carpetas = ["x/"]
+
+[instalacion]
+gestor = "npm"
+registros = ["registry.npmjs.org"]
+navegadores = ["chromium-headless-shell", "firefox"]
+
+[ordenes]
+formato = "f ."
+formato_fichero = "f {fichero}"
+lint = "l ."
+tipos = "t"
+tests_area = "p {rutas}"
+
+[ficheros]
+fusionables = []

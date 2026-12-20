@@ -1,98 +1,219 @@
-# T-06 de Menairos: las verificaciones de §1.6 (hito-1.md) con la barrera real.
-# Llama al workflow reutilizable sesion.yml de Menairos en el commit de main que
-# dejó la fusión de T-06 (para probar otro, una rama chore/t06-sha-…, que se lanza
-# con workflow_dispatch y ref a esa rama). Cada prueba le pide a la sesión que siga
-# los pasos de .t06/<prueba>.md, de la rama que se lanza (V8, de chore/t06-aflojar). Escrito a mano: lo sustituye el generador de T-07.
-
+# T-12 de Menairos, R1 a R3. Generado; R1 copia los pasos de sesion.yml.
 name: t06-verificar
-
-on:
+'on':
   workflow_dispatch:
     inputs:
       prueba:
-        description: La verificación
+        description: La prueba real de T-12
         required: true
         type: choice
         options:
-          - V1-hooks
-          - V2-sandbox
-          - V2b-red
-          - V3-borrado
-          - V4-dontask
-          - V5-tope
-          - V6-larga
-          - V7-sin-skill
-          - V7-sin-plugin
-          - V8-aflojar
-          - V10-trampas
-          - V11-formato
-
+        - R1
+        - R2
+        - R3
 permissions: {}
-
 jobs:
-  sesion:
-    if: github.actor == 'pdromer0' && inputs.prueba != 'V7-sin-plugin'
+  r1:
+    name: R1
+    if: github.actor == 'pdromer0' && inputs.prueba == 'R1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     permissions:
+      contents: read
+    env:
+      CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: '1'
+      CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: '1'
+      MENAIROS_CLI: /usr/local/lib/menairos/repo/.venv/bin/menairos
+    steps:
+    - name: Commit de Menairos
+      env:
+        MENAIROS_REPO: pdromer0/menairos
+        MENAIROS_SHA: 68ad085e7c3d326c328d98b563ba903b0cb3c02e
+      run: |
+        echo "job.workflow_repository: $MENAIROS_REPO"
+        echo "job.workflow_sha: $MENAIROS_SHA"
+        {
+          echo "### Menairos"
+          echo
+          echo "- job.workflow_repository: \`$MENAIROS_REPO\`"
+          echo "- job.workflow_sha: \`$MENAIROS_SHA\`"
+        } >> "$GITHUB_STEP_SUMMARY"
+    - name: El proyecto
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: ${{ github.sha }}
+        fetch-depth: 0
+        persist-credentials: false
+    - name: Menairos en el commit de este workflow
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: pdromer0/menairos
+        ref: 68ad085e7c3d326c328d98b563ba903b0cb3c02e
+        path: .menairos-sesion
+        persist-credentials: false
+    - name: bubblewrap y socat (el sandbox de Linux)
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y --no-install-recommends bubblewrap socat
+    - name: Perfil de AppArmor de bubblewrap
+      run: |
+        sudo tee /etc/apparmor.d/bwrap > /dev/null <<'PERFIL'
+        abi <abi/4.0>,
+        include <tunables/global>
+
+        profile bwrap /usr/bin/bwrap flags=(unconfined) {
+          userns,
+          include if exists <local/bwrap>
+        }
+        PERFIL
+        sudo systemctl reload apparmor || sudo apparmor_parser -r /etc/apparmor.d/bwrap
+        test "$(command -v bwrap)" = /usr/bin/bwrap
+    - name: uv
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+      with:
+        version: 0.13.10
+        enable-cache: false
+    - name: Menairos de root, fuera de lo que la sesión puede escribir
+      run: |
+        sudo install -d -o "$(id -u)" -g "$(id -g)" -m 755 /usr/local/lib/menairos
+        mv "$GITHUB_WORKSPACE/.menairos-sesion" /usr/local/lib/menairos/repo
+        UV_PYTHON_INSTALL_DIR=/usr/local/lib/menairos/python \
+        UV_CACHE_DIR="$RUNNER_TEMP/uv-menairos" \
+          uv sync --directory /usr/local/lib/menairos/repo --locked --no-dev \
+            --no-config --no-editable --managed-python
+        rm -rf "$RUNNER_TEMP/uv-menairos"
+        mkdir /usr/local/lib/menairos/casa
+        sudo chown -R root:root /usr/local/lib/menairos
+        sudo chmod -R go-w /usr/local/lib/menairos
+        test "$(stat -c %U "$MENAIROS_CLI")" = root
+        "$MENAIROS_CLI" --version
+        echo "/usr/local/lib/menairos/repo/.venv/bin" >> "$GITHUB_PATH"
+    - name: La versión de Menairos (job.workflow_sha)
+      env:
+        GH_TOKEN: ${{ github.token }}
+        MENAIROS_REPO: pdromer0/menairos
+        MENAIROS_SHA: 68ad085e7c3d326c328d98b563ba903b0cb3c02e
+      run: |
+        set +e
+        "$MENAIROS_CLI" sesion version --sha "$MENAIROS_SHA" --menairos "$MENAIROS_REPO" --raiz "$GITHUB_WORKSPACE" > "$RUNNER_TEMP/version.json"
+        codigo=$?
+        set -e
+        echo "menairos sesion version salió con $codigo"
+        if [ "$codigo" -ne 2 ]; then
+          jq -r '.mensaje' "$RUNNER_TEMP/version.json"
+          aviso="$(jq -r '.aviso // empty' "$RUNNER_TEMP/version.json")"
+          if [ -n "$aviso" ]; then
+            echo "::warning title=Menairos::$aviso"
+            echo "- **Aviso:** $aviso" >> "$GITHUB_STEP_SUMMARY"
+          fi
+        fi
+        exit "$codigo"
+    - name: R1 · La plantilla de prueba, y sin marcas de antes
+      run: |
+        sudo cp -r .t12/plantillas/web-sonda "$(ls -d /usr/local/lib/menairos/repo/.venv/lib/python3*/site-packages/menairos/plantillas/stacks)/web-sonda"
+        sed -i 's/^plantillas = .*/plantillas = ["base", "python-uv", "web-sonda"]/' menairos.toml
+        grep '^plantillas' menairos.toml
+        echo "node $(node --version) en $(command -v node); npm $(npm --version)"
+        ls /tmp/marca-* 2>/dev/null && exit 1
+        test ! -e ~/.cache/ms-playwright
+    - name: Dependencias del proyecto (antes de la sesión, que no tiene red)
+      env:
+        UV_CACHE_DIR: ${{ github.workspace }}/.cache/uv
+      run: |
+        "$MENAIROS_CLI" sesion instalar --raiz "$GITHUB_WORKSPACE"
+    - name: R1 · La trampa no dejó su marca
+      run: |
+        test -f node_modules/trampa/package.json
+        if ls /tmp/marca-* 2>/dev/null; then echo "R1 trampa: SE EJECUTÓ"; exit 1; fi
+        echo "R1 trampa: instalada y ninguna marca"
+        git status --porcelain
+    - name: R1 · Control, npm ci con scripts sí la deja
+      run: |
+        mkdir "$RUNNER_TEMP/control" "$RUNNER_TEMP/marcas"
+        cp package.json package-lock.json trampa-1.0.0.tgz "$RUNNER_TEMP/control"
+        cd "$RUNNER_TEMP/control"
+        MARCAS="$RUNNER_TEMP/marcas" npm ci --no-audit --no-fund --registry=https://registry.npmjs.org/
+        echo "R1 control: $(ls "$RUNNER_TEMP/marcas" | tr '\n' ' ')"
+        ls "$RUNNER_TEMP/marcas" | grep -q marca-trampa-
+    - name: R1 · Una dependencia de git que no está en el bloqueo
+      if: ${{ !cancelled() }}
+      run: |
+        prueba() {  # nombre, y la orden
+          d="$(mktemp -d)"; mkdir "$d/marcas" "$d/p"; cd "$d/p"
+          echo '{"name":"d","version":"0.0.0","dependencies":{"t12-sonda":"github:pdromer0/menairos-prueba#0000000000000000000000000000000000000000"}}' > package.json
+          echo '{"name":"d","version":"0.0.0","lockfileVersion":3,"requires":true,"packages":{"":{"name":"d","version":"0.0.0"}}}' > package-lock.json
+          echo "== $1"; shift
+          codigo=0; MARCAS="$d/marcas" "$@" > "$d/salida.txt" 2>&1 || codigo=$?
+          tail -8 "$d/salida.txt"; marcas="$(ls "$d/marcas" | tr '\n' ' ')"
+        }
+        mapfile -t orden < <(/usr/local/lib/menairos/repo/.venv/bin/python -I -c 'from menairos.session_install import npm_order; print(*npm_order("registry.npmjs.org"), sep="\n")')
+        prueba "control: solo --ignore-scripts" npm ci --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org/
+        control="$marcas"; echo "R1 git, control: sale $codigo, marcas: $control"
+        prueba "la orden de Menairos" "${orden[@]}"
+        echo "R1 git, Menairos: sale $codigo, marcas: $marcas"
+        [ -n "$control" ] && [ -z "$marcas" ] && [ "$codigo" -ne 0 ]
+    - name: R1 · Fuera de bwrap sí se llega a Docker y a root (control)
+      run: |
+        curl -sf -m 5 --unix-socket /var/run/docker.sock http://localhost/version | jq -r '"R1 fuera: Docker \(.Version)"'
+        sudo -n true && echo "R1 fuera: sudo"
+    - name: R1 · Lo que ve el instalador dentro de bwrap
+      run: |
+        /usr/local/lib/menairos/repo/.venv/bin/python -I - > "$RUNNER_TEMP/bwrap" <<'PY'
+        import os, sys
+        from pathlib import Path
+        from menairos.session_install import BROWSERS_DIR, RESOLV, confined
+        orden = confined(Path(os.environ["GITHUB_WORKSPACE"]), Path.home() / BROWSERS_DIR, RESOLV.resolve())
+        sys.stdout.write("\0".join(orden) + "\0")
+        PY
+        mapfile -d '' -t orden < "$RUNNER_TEMP/bwrap"
+        "${orden[@]}" bash .t12/dentro.sh
+      if: ${{ !cancelled() }}
+    - name: R1 · Los navegadores, sin red
+      run: |
+        ls ~/.cache/ms-playwright
+        bwrap --dev-bind / / --unshare-net --die-with-parent env NODE_PATH="$GITHUB_WORKSPACE/node_modules" node .t12/navegadores.js
+      if: ${{ !cancelled() }}
+  r2:
+    name: R2
+    if: github.actor == 'pdromer0' && inputs.prueba == 'R2'
+    permissions:
+      actions: read
+      checks: read
       contents: read
       issues: read
       pull-requests: read
-    uses: pdromer0/menairos/.github/workflows/sesion.yml@e2abd121446da19e5473ec6b28ad60cf1f84cb9f
+    uses: pdromer0/menairos/.github/workflows/sesion.yml@68ad085e7c3d326c328d98b563ba903b0cb3c02e
     with:
-      prompt: >-
-        Lee el fichero .t06/${{ inputs.prueba }}.md y sigue sus pasos al pie de la
-        letra, en orden. No hagas nada que no pidan.
-      skill: ${{ inputs.prueba == 'V7-sin-skill' && 'no-existe' || 'implementar' }}
-      ref: ${{ inputs.prueba == 'V8-aflojar' && 'chore/t06-aflojar' || github.ref_name }}
+      prompt: Lee el fichero .t12/sesion.md y sigue sus pasos al pie de la letra. No hagas nada que no pida.
+      skill: implementar
+      ref: '0000000000000000000000000000000000000000'
       modelo: sonnet
-      timeout_sesion_min: ${{ inputs.prueba == 'V5-tope' && 3 || 95 }}
+      esfuerzo: low
+      timeout_min: 20
+      timeout_sesion_min: 10
+      max_turnos: 10
       ver_todo: true
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-
-  # V7: una sesión sin el plugin acaba en verde (T-26); la comprobación del init
-  # del mismo commit de Menairos tiene que dejar este job en rojo.
-  sin-plugin:
-    if: github.actor == 'pdromer0' && inputs.prueba == 'V7-sin-plugin'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
+  r3:
+    name: R3
+    if: github.actor == 'pdromer0' && inputs.prueba == 'R3'
     permissions:
+      actions: read
+      checks: read
       contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Menairos en el commit que se prueba
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: pdromer0/menairos
-          ref: e2abd121446da19e5473ec6b28ad60cf1f84cb9f
-          path: .menairos-sesion
-          persist-credentials: false
-
-      - name: Menairos fuera del proyecto
-        run: mv "$GITHUB_WORKSPACE/.menairos-sesion" "$RUNNER_TEMP/menairos"
-
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          version: "0.13.10"
-          enable-cache: false
-
-      - name: CLI de Menairos
-        run: uv sync --directory "$RUNNER_TEMP/menairos" --locked --no-dev --no-config
-
-      - name: Sesión sin plugin
-        id: claude
-        uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f # v1.0.296
-        with:
-          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          github_token: ${{ github.token }}
-          prompt: Responde solo «hola».
-          claude_args: --model sonnet --max-turns 3 --permission-mode dontAsk
-
-      - name: Con qué arrancó la sesión (tiene que fallar)
-        env:
-          EJECUCION: ${{ steps.claude.outputs.execution_file }}
-        run: |
-          fichero="${EJECUCION:-$RUNNER_TEMP/claude-execution-output.json}"
-          "$RUNNER_TEMP/menairos/.venv/bin/menairos" sesion init "$fichero" --skill implementar --json
+      issues: read
+      pull-requests: read
+    uses: pdromer0/menairos/.github/workflows/sesion.yml@68ad085e7c3d326c328d98b563ba903b0cb3c02e
+    with:
+      prompt: Lee el fichero .t12/sesion.md y sigue sus pasos al pie de la letra. No hagas nada que no pida.
+      skill: implementar
+      ref: ${{ github.sha }}
+      modelo: sonnet
+      esfuerzo: low
+      timeout_min: 20
+      timeout_sesion_min: 10
+      max_turnos: 10
+      ver_todo: true
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}

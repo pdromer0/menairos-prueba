@@ -1,0 +1,12 @@
+{
+  "name": "t12-sonda",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "prepare": "node -e \"require('fs').writeFileSync((process.env.MARCAS||'/tmp')+'/marca-git-'+process.env.npm_lifecycle_event,'x')\""
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "trampa": "file:trampa-1.0.0.tgz"
+  }
+}
