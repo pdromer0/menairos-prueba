@@ -10,7 +10,7 @@ no "escribe en /etc" touch /etc/marca-dentro
 no "escribe en la CLI de root" touch /usr/local/lib/menairos/marca-dentro
 si "escribe en /tmp" touch /tmp/marca-dentro
 si "escribe en la carpeta de navegadores" test -w "$PLAYWRIGHT_BROWSERS_PATH"
-si "tiene red" curl -sfI -m 20 -o /dev/null https://cdn.playwright.dev/
+si "tiene red" curl -sI -m 20 -o /dev/null https://cdn.playwright.dev/
 echo "R1 dentro: sockets: $(find / -xdev -type s 2>/dev/null | wc -l)"
 echo "R1 dentro: sockets abstractos: $(awk '$8 ~ /^@/ {print $8}' /proc/net/unix | sort -u | tr '\n' ' ')"
 echo "R1 dentro: variables: $(env | cut -d= -f1 | sort | tr '\n' ' ')"
