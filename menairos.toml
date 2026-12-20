@@ -9,7 +9,7 @@ repo = "pdromer0/menairos-prueba"
 visibilidad = "publico"
 
 [stack]
-plantillas = ["base", "python-uv"]
+plantillas = ["base", "typescript-node"]
 
 [modo]
 defecto = "automatico"

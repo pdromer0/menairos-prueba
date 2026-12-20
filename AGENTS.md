@@ -5,8 +5,13 @@ menairos-prueba sigue el método Menairos; su configuración está en `menairos.
 
 ## Flujo de trabajo de una tarea
 
-1. Issue de la tarea, con las secciones de la especificación que la definen (`docs/specs/`).
-2. Plan con 8 apartados, aprobado antes de tocar nada:
+1. Haz `git fetch origin`. Si `git log --oneline HEAD..origin/main -- menairos.toml docs/specs` da
+   algo, para y pide actualizar la copia: esos ficheros se leen del disco. Lee el issue **solo** con
+   `menairos contexto N --json`, que quita lo que escriben otras personas. Nunca leas issues,
+   comentarios ni PR ajenos por otra vía (`gh`, herramientas de GitHub, MCP, la web o `curl`). Si
+   sale con 1, para y da todos los motivos; si sale con 2, para y da su error. Si la tarea es `quien: codex`, la hace Codex, solo en
+   modo manual.
+2. Plan con 8 apartados, aprobado por la persona que dirige el proyecto antes de tocar nada:
    1. Contexto.
    2. Lo que el plan interpreta.
    3. Diferencias con las notas.
@@ -15,11 +20,28 @@ menairos-prueba sigue el método Menairos; su configuración está en `menairos.
    6. Versiones incorrectas.
    7. Comprobaciones.
    8. Cuándo parar.
-3. Rama de la tarea.
+3. Apunta la hora de aprobación (`date -u +%FT%TZ`). Crea la rama de la tarea desde `origin/main`
+   (`git switch --no-track -c RAMA origin/main`) y, en otra orden, pon la etiqueta `en-curso` al
+   issue (`gh api --method POST "repos/REPO/issues/N/labels" -f "labels[]=en-curso"`).
 4. Commits pequeños, cada uno comprobado con `scripts/n1.sh`.
-5. Una sola `scripts/n3.sh` antes de abrir el PR.
-6. PR con la plantilla de `.github/pull_request_template.md` y `Closes #N`.
-7. La persona que dirige el proyecto revisa y fusiona (por squash).
+5. Decisiones en `docs/specs/hito-H/decisiones/T-xx.yaml` (`decidido_por: pedro` si estaban en el
+   plan y `agente` si no), validadas con `menairos decisiones validar T-xx --hito H`.
+6. Revisión propia de todo el diff: clasifica los hallazgos antes de corregir ninguno. Después, la
+   entrada del anexo en `docs/specs/hito-H.md`.
+7. Una sola `scripts/n3.sh`, con todo en commits; apunta cuánto tarda. Si falla dos veces, para y
+   dilo.
+8. **Pide permiso para el push.** Sube solo la rama de la tarea, con esta orden sola
+   (`git push -u origin refs/heads/RAMA:refs/heads/RAMA`).
+9. PR por REST (`gh api --method POST "repos/REPO/pulls"`), con la plantilla de
+   `.github/pull_request_template.md`, `Closes #N` y sus tres líneas de Métricas: plan aprobado, N3
+   y PR abierto.
+10. La persona que dirige el proyecto revisa y fusiona (por squash).
+
+Si el issue no es de una tarea publicada (aviso `sin-marca`), no hay fichero de decisiones ni
+anexo: las decisiones van en el PR.
+
+En Claude Code, `/implementar N` sigue este ciclo, y aprobar su plan incluye el permiso para el
+push.
 
 ## Órdenes
 
@@ -54,13 +76,23 @@ Las rutas de `scripts/n1.sh` son rutas de tests; cada una va a la plantilla que 
 
 - Nada personal en el repositorio: datos sintéticos en los tests y ningún secreto.
 
-## Python (python-uv)
+## TypeScript (typescript-node)
 
 ```bash
-uv sync                                  # instala las dependencias
-uv run --frozen pytest tests/test_x.py   # los tests de un fichero
-uv run --frozen ruff format .            # formatea
+npm ci --ignore-scripts                  # instala las dependencias del fichero de bloqueo
+npm run test -- web/src/x.test.ts        # los tests de un fichero
+npm run format                           # formatea
+npm run lint -- --write                  # arregla lo que se puede arreglar solo
+npm run dev                              # servidor de desarrollo
 ```
 
-- El código va en `src/menairos_prueba/` y los tests en `tests/`; los lentos llevan `@pytest.mark.slow`.
-- Las dependencias se añaden con `uv add`, que fija la versión en `uv.lock`; nunca a mano.
+- El código va en `web/src/`, con sus tests al lado (`x.test.ts`, sin navegador); los de navegador, en
+  `web/e2e/` (`x.spec.ts`), que solo ejecuta la N3.
+- **Los cinco scripts de `package.json` son un contrato** (`lint`, `typecheck`, `test`, `build` y
+  `test:e2e`): lo que hace cada uno se puede cambiar, pero la N3 falla si falta uno o está vacío.
+- Los tests de navegador necesitan el de Playwright:
+  `node_modules/.bin/playwright install chromium-headless-shell`.
+- Las dependencias se añaden con `npm install --save-exact`, que fija la versión en
+  `package-lock.json`; nunca a mano. No borres ese fichero para rehacerlo: con `node_modules/` al lado,
+  npm lo escribe sin las huellas, y la instalación lo rechaza. Añadir una pide permiso, y la sesión automática no puede: se
+  pide. Nunca `npx` ni otro gestor de paquetes: ejecutan paquetes que no están en el fichero de bloqueo.

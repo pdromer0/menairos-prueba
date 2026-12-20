@@ -14,19 +14,21 @@ repos:
 
   - repo: local
     hooks:
-      - id: ruff-format
-        name: ruff format
-        entry: uv run --frozen ruff format
+      - id: biome-format
+        name: biome format
+        entry: npm run --silent format --
         language: system
-        types: [python]
-      - id: ruff-check
-        name: ruff check
-        entry: uv run --frozen ruff check
+        files: &web ^web/|\.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$
+        types: [text]
+      - id: biome-check
+        name: biome check
+        entry: npm run --silent lint -- --no-errors-on-unmatched
         language: system
-        types: [python]
-      - id: pyright
-        name: pyright
-        entry: uv run --frozen pyright
+        files: *web
+        types: [text]
+      - id: tsc
+        name: tsc
+        entry: npm run --silent typecheck
         language: system
-        types: [python]
+        files: \.(ts|tsx|mts|cts)$|^(tsconfig|package(-lock)?)\.json$
         pass_filenames: false

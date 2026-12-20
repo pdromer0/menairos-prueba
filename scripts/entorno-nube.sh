@@ -5,7 +5,7 @@
 MENAIROS=pdromer0/menairos
 REF=''
 REPO=pdromer0/menairos-prueba
-UV_SYNC=si
+UV_SYNC=no
 ESPERA_MS=900000
 
 set -uo pipefail
