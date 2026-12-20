@@ -140,7 +140,7 @@ jobs:
       run: |
         prueba() {  # nombre, y la orden
           d="$(mktemp -d)"; mkdir "$d/marcas" "$d/p"; cd "$d/p"
-          echo '{"name":"d","version":"0.0.0","dependencies":{"t12-sonda":"github:pdromer0/menairos-prueba#0000000000000000000000000000000000000000"}}' > package.json
+          echo '{"name":"d","version":"0.0.0","dependencies":{"t12-sonda":"github:pdromer0/menairos-prueba#f9044327641248cc2b31ac9f9d5ad8ccbb702c86"}}' > package.json
           echo '{"name":"d","version":"0.0.0","lockfileVersion":3,"requires":true,"packages":{"":{"name":"d","version":"0.0.0"}}}' > package-lock.json
           echo "== $1"; shift
           codigo=0; MARCAS="$d/marcas" "$@" > "$d/salida.txt" 2>&1 || codigo=$?
@@ -186,7 +186,7 @@ jobs:
     with:
       prompt: Lee el fichero .t12/sesion.md y sigue sus pasos al pie de la letra. No hagas nada que no pida.
       skill: implementar
-      ref: '0000000000000000000000000000000000000000'
+      ref: f9044327641248cc2b31ac9f9d5ad8ccbb702c86
       modelo: sonnet
       esfuerzo: low
       timeout_min: 20
