@@ -49,7 +49,7 @@ jobs:
     steps:
     - env:
         MENAIROS_REPO: pdromer0/menairos
-        MENAIROS_SHA: 0
+        MENAIROS_SHA: 82ba7f38d4597b4102b3ee9727b2b19dd8c59ed4
       name: Commit de Menairos
       run: "echo \"job.workflow_repository: $MENAIROS_REPO\"\necho \"job.workflow_sha: $MENAIROS_SHA\"\n{\n  echo \"### Menairos\"\n  echo\n  echo \"- job.workflow_repository: \\`$MENAIROS_REPO\\`\"\n  echo \"- job.workflow_sha: \\`$MENAIROS_SHA\\`\"\n} >> \"$GITHUB_STEP_SUMMARY\"\n"
     - name: El proyecto
@@ -63,7 +63,7 @@ jobs:
       with:
         path: .menairos-sesion
         persist-credentials: false
-        ref: 0
+        ref: 82ba7f38d4597b4102b3ee9727b2b19dd8c59ed4
         repository: pdromer0/menairos
     - name: bubblewrap y socat (el sandbox de Linux)
       run: 'sudo apt-get update -qq
@@ -83,7 +83,7 @@ jobs:
     - env:
         GH_TOKEN: ${{ github.token }}
         MENAIROS_REPO: pdromer0/menairos
-        MENAIROS_SHA: 0
+        MENAIROS_SHA: 82ba7f38d4597b4102b3ee9727b2b19dd8c59ed4
       name: La versión de Menairos (job.workflow_sha)
       run: "set +e\n\"$MENAIROS_CLI\" sesion version --sha \"$MENAIROS_SHA\" --menairos \"$MENAIROS_REPO\" --raiz \"$GITHUB_WORKSPACE\" > \"$RUNNER_TEMP/version.json\"\ncodigo=$?\nset -e\necho \"menairos sesion version salió con $codigo\"\nif [ \"$codigo\" -ne 2 ]; then\n  jq -r '.mensaje' \"$RUNNER_TEMP/version.json\"\n  aviso=\"$(jq -r '.aviso // empty' \"$RUNNER_TEMP/version.json\")\"\n  if [ -n \"$aviso\" ]; then\n    echo \"::warning title=Menairos::$aviso\"\n    echo \"- **Aviso:** $aviso\" >> \"$GITHUB_STEP_SUMMARY\"\n  fi\nfi\nexit \"$codigo\"\n"
     - name: E4 · El Node de antes
