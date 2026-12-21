@@ -1,59 +1,83 @@
-# T-16 de Menairos, E2 y S1. E2 son los pasos del ci.yml generado (sin modelo) y S1, una sesión de sesion.yml.
+# T-13 de Menairos: plugins de terceros. R1 carga frontend-design en una sesión con modelo; R2 (un commit
+# que no existe) y R3 (security-guidance sin codigo_revisado) no deben llegar a la sesión. Cada run saca el
+# commit de la sonda con su menairos.toml.
 name: t06-verificar
 'on':
   workflow_dispatch:
     inputs:
       prueba:
-        description: La prueba real de T-16
+        description: La prueba real de T-13
         required: true
         type: choice
         options:
-        - E2
-        - S1
+        - R1
+        - R2
+        - R3
 permissions: {}
 jobs:
-  e2:
-    name: E2
-    if: github.actor == 'pdromer0' && inputs.prueba == 'E2'
-    permissions:
-      contents: read
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-    - name: Checkout
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      with:
-        persist-credentials: false
-    - name: Setup Node
-      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
-      with:
-        node-version-file: .node-version
-        cache: npm
-    - name: Install dependencies
-      run: npm ci --ignore-scripts
-    - name: Install the browser of the end-to-end tests
-      run: node_modules/.bin/playwright install chromium-headless-shell
-    - name: N3
-      run: scripts/n3.sh
-  s1:
-    name: S1
-    if: github.actor == 'pdromer0' && inputs.prueba == 'S1'
+  r1:
+    name: R1
+    if: github.actor == 'pdromer0' && inputs.prueba == 'R1'
     permissions:
       actions: read
       checks: read
       contents: read
       issues: read
       pull-requests: read
-    uses: pdromer0/menairos/.github/workflows/sesion.yml@3c9c033f2999cfe57ab4e0eb62b670dab44c3616
+    uses: pdromer0/menairos/.github/workflows/sesion.yml@26dffb9334c6fe2cd173d853870b62132ad813d7
     with:
-      prompt: Lee el fichero .t16/sesion.md y sigue sus pasos al pie de la letra. No hagas nada que no pida.
+      prompt: Lee el fichero .t13/sesion.md y sigue sus pasos al pie de la letra. No hagas nada que no pida.
       skill: implementar
-      ref: ${{ github.sha }}
+      ref: bd99a3a379d94158a6ad956c4ac56d22f08c86bd
       modelo: sonnet
       esfuerzo: low
       timeout_min: 25
-      timeout_sesion_min: 12
-      max_turnos: 12
+      timeout_sesion_min: 10
+      max_turnos: 3
+      ver_todo: true
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+  r2:
+    name: R2
+    if: github.actor == 'pdromer0' && inputs.prueba == 'R2'
+    permissions:
+      actions: read
+      checks: read
+      contents: read
+      issues: read
+      pull-requests: read
+    uses: pdromer0/menairos/.github/workflows/sesion.yml@26dffb9334c6fe2cd173d853870b62132ad813d7
+    with:
+      prompt: Termina sin hacer nada.
+      skill: implementar
+      ref: 7dfdaa9219786720ba3ddff18ba60acc35f2c521
+      modelo: sonnet
+      esfuerzo: low
+      timeout_min: 25
+      timeout_sesion_min: 10
+      max_turnos: 1
+      ver_todo: true
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+  r3:
+    name: R3
+    if: github.actor == 'pdromer0' && inputs.prueba == 'R3'
+    permissions:
+      actions: read
+      checks: read
+      contents: read
+      issues: read
+      pull-requests: read
+    uses: pdromer0/menairos/.github/workflows/sesion.yml@26dffb9334c6fe2cd173d853870b62132ad813d7
+    with:
+      prompt: Termina sin hacer nada.
+      skill: implementar
+      ref: e4680bf833dda9958c23189c55bc39bd02e99a4e
+      modelo: sonnet
+      esfuerzo: low
+      timeout_min: 25
+      timeout_sesion_min: 10
+      max_turnos: 1
       ver_todo: true
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
