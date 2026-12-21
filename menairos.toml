@@ -15,8 +15,8 @@ plantillas = ["base", "typescript-node"]
 defecto = "automatico"
 
 [[plugins_terceros]]
-nombre = "frontend-design"
+nombre = "security-guidance"
 repo = "anthropics/claude-plugins-official"
-commit = "0000000000000000000000000000000000000001"
-ruta = "plugins/frontend-design"
+commit = "c9308d8f85c0dd11919e9c9620743e5246980241"
+ruta = "plugins/security-guidance"
 modos = ["automatico"]
