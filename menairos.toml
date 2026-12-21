@@ -13,3 +13,10 @@ plantillas = ["base", "typescript-node"]
 
 [modo]
 defecto = "automatico"
+
+[[plugins_terceros]]
+nombre = "frontend-design"
+repo = "anthropics/claude-plugins-official"
+commit = "c9308d8f85c0dd11919e9c9620743e5246980241"
+ruta = "plugins/frontend-design"
+modos = ["automatico"]
