@@ -22,3 +22,14 @@ decisiones:
     decidido_por: agente
     revision: pendiente
     por_que_no_escalo: "Es de impacto bajo y reversible: mover la entrada a hito-3.md después es copiar unas líneas, y no cambia lo que pide la tarea."
+  - id: T-01-D3
+    decision: "El conflicto con main (la fusión de T-03, 417f955) se resuelve con un merge de main en la rama que conserva las dos líneas: primero la de T-03, que ya está en main, y al final la de T-01."
+    motivo: "El criterio de aceptación pide que docs/registro.md acabe con la línea de T-01 sin quitar ninguna de main; con este orden el registro de main queda intacto como prefijo exacto y la línea de T-01 es la última. Es la resolución que pide «Corregir» para un conflicto: conservar lo de main y lo de la tarea."
+    alternativas:
+      - "La línea de T-01 antes de la de T-03: el fichero ya no acabaría con la de T-01"
+      - "Rehacer la rama desde main con rebase: reescribe la historia del PR, que el proceso no permite"
+    reversibilidad: reversible
+    impacto: bajo
+    decidido_por: agente
+    revision: pendiente
+    por_que_no_escalo: "Es la única resolución que cumple el criterio de aceptación sin quitar nada de main ni cambiar lo que la tarea decidió; no hay alternativa válida que elegir."
