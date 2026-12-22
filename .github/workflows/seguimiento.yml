@@ -1,5 +1,5 @@
 # Lo genera «menairos entorno» para Menairos 3.1.0-dev, fijado al commit
-# 17c99ed36d648ffb992601ee14504bb5385d9916.
+# 3f5464082999cc995529bb461d2ea54f6a6e3ceb.
 # No se edita: cambiar de versión es regenerarlo (menairos entorno actions).
 
 # El issue de seguimiento de cada hito y su tabla de estado, sin modelo
@@ -9,9 +9,13 @@
 #
 # Se regenera cuando cambian las etiquetas o el estado de un issue (solo si lo
 # hace el dueño o la App), cuando acaba ci, implementar, revisar, politica,
-# fusion, orquestador o repaso, y a mano (solo el dueño). Sin pull_request_target: con
+# fusion, orquestador o repaso, con cada push a la rama por defecto (una fusión),
+# y a mano (solo el dueño). Sin pull_request_target: con
 # estos eventos, GitHub lee este fichero de la rama por defecto, y el ci de un
 # PR basta para verlo abierto. Un PR cerrado sin fusionar se ve en el siguiente evento.
+#
+# El fino despertar sale del fin de un seguimiento lanzado por ese push (#193):
+# tras cada fusión, el job de fusión de los demás PR abiertos de la App.
 
 name: seguimiento
 
@@ -21,6 +25,8 @@ on:
   workflow_run:
     workflows: [ci, implementar, revisar, politica, fusion, orquestador, repaso]
     types: [completed]
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       hito:
@@ -42,12 +48,14 @@ jobs:
       || (github.event_name == 'workflow_run'
       && github.event.workflow_run.conclusion != 'skipped'
       && github.event.workflow_run.head_repository.full_name == github.repository)
+      || (github.event_name == 'push'
+      && github.ref_name == github.event.repository.default_branch)
     permissions:
       checks: read
       contents: read
       issues: read
       pull-requests: read
-    uses: pdromer0/menairos/.github/workflows/regenerar-seguimiento.yml@17c99ed36d648ffb992601ee14504bb5385d9916
+    uses: pdromer0/menairos/.github/workflows/regenerar-seguimiento.yml@3f5464082999cc995529bb461d2ea54f6a6e3ceb
     with:
       hito: ${{ inputs.hito || '' }}
       app-client-id: ${{ vars.MENAIROS_APP_CLIENT_ID }}
