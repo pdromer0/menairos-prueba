@@ -1,0 +1,13 @@
+tarea: T-03
+decisiones:
+  - id: T-03-D1
+    decision: "N1 se ejecuta sin rutas (todos los tests rápidos), porque tests/test_saludo.py, el que cita «Validación funcional» de hito-3.md, no existe."
+    motivo: "La tarea solo añade una línea a docs/registro.md; con la ruta inexistente pytest no recoge tests y N1 falla sin que el cambio tenga que ver. La validación funcional es del hito, no de esta tarea, y no está entre sus criterios de aceptación."
+    alternativas:
+      - "Crear tests/test_saludo.py: sería código ajeno a la tarea documental"
+      - "Escalar a Pedro: el hito es sintético y el hueco no afecta a los criterios de T-03"
+    reversibilidad: reversible
+    impacto: bajo
+    decidido_por: agente
+    revision: pendiente
+    por_que_no_escalo: "Es de impacto bajo, no cambia el contenido pedido y se ve en el diff; basta con dejarlo anotado."
