@@ -2,7 +2,7 @@ tarea: T-01
 decisiones:
   - id: T-01-D1
     decision: "Sin test automático del registro: que docs/registro.md acabe con la línea de T-01 sin perder ninguna de main se comprueba a mano, contra el main de la sesión, con una comparación byte a byte."
-    motivo: "La especificación (docs/specs/hito-3.md, «El conflicto») no pide test. El criterio vale para el PR de T-01: en cuanto se fusione T-03, que añade su línea en el mismo sitio, un test que exija que la de T-01 sea la última fallaría."
+    motivo: "La especificación (docs/specs/hito-3.md, «El conflicto») no pide test. El criterio vale para el PR de T-01: un test que exija que la de T-01 sea la última fallaría en cuanto otra tarea añada su línea detrás, como hacen T-03 y las siguientes en el mismo sitio."
     alternativas:
       - "Un test en tests/ que exija que docs/registro.md acabe con la línea de T-01"
       - "Un test que solo exija que la línea esté en el fichero, en cualquier posición"
