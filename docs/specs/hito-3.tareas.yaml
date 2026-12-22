@@ -1,0 +1,45 @@
+# Tareas del hito 3 (sintético: prueba real del #201 de Menairos). Formato: tareas.schema.json.
+hito: 3
+titulo: "Hito 3 — Prueba real del #201 de Menairos"
+tareas:
+  - id: T-01
+    titulo: "Prueba #201 · El conflicto"
+    rama: feat/h3-conflicto
+    area: documentacion
+    critica: true
+    motivo_critica: "Retiene el PR para que quede en conflicto al fusionarse T-03 (prueba del #201 de Menairos)"
+    especificacion: ["hito-3.md#el-conflicto"]
+    criterios_aceptacion:
+      - "docs/registro.md acaba con la línea «- H3 T-01: el conflicto», sin quitar ninguna de las que ya tenga main"
+  - id: T-02
+    titulo: "Prueba #201 · La rama desfasada"
+    rama: feat/h3-desfasada
+    area: documentacion
+    critica: false
+    especificacion: ["hito-3.md#la-rama-desfasada"]
+    criterios_aceptacion:
+      - "docs/h3/desfasada.md tiene solo la línea «Rama desfasada de la prueba del #201.»"
+  - id: T-03
+    titulo: "Prueba #201 · La fusión que despierta"
+    rama: feat/h3-despierta
+    area: documentacion
+    critica: false
+    especificacion: ["hito-3.md#la-fusión-que-despierta"]
+    criterios_aceptacion:
+      - "docs/registro.md acaba con la línea «- H3 T-03: la fusión que despierta», sin quitar ninguna de las que ya tenga main"
+  - id: T-04
+    titulo: "Prueba #201 · El check ausente 1"
+    rama: feat/h3-ausente-1
+    area: documentacion
+    critica: false
+    especificacion: ["hito-3.md#el-check-ausente-1"]
+    criterios_aceptacion:
+      - "docs/h3/ausente-1.md tiene solo la línea «Check ausente 1 de la prueba del #201.»"
+  - id: T-05
+    titulo: "Prueba #201 · El check ausente 2"
+    rama: feat/h3-ausente-2
+    area: documentacion
+    critica: false
+    especificacion: ["hito-3.md#el-check-ausente-2"]
+    criterios_aceptacion:
+      - "docs/h3/ausente-2.md tiene solo la línea «Check ausente 2 de la prueba del #201.»"
