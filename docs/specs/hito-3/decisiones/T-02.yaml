@@ -2,7 +2,7 @@ tarea: T-02
 decisiones:
   - id: T-02-D1
     decision: "El fichero docs/h3/desfasada.md termina en un único salto de línea y no lleva encabezado ni líneas en blanco."
-    motivo: "La especificación (docs/specs/hito-3.md, «La rama desfasada») pide una sola línea; la convención de los ficheros de texto es acabar en salto de línea, y wc -l da 1."
+    motivo: "La especificación (docs/specs/hito-3.md, «La rama desfasada») pide una sola línea y no dice nada del salto final; el agente asume la convención de los ficheros de texto (acabar en salto de línea), con la que wc -l da 1."
     alternativas:
       - "Dejar el fichero sin salto de línea final"
     reversibilidad: reversible
