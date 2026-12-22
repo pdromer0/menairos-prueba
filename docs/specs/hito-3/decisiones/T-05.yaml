@@ -13,7 +13,7 @@ decisiones:
     por_que_no_escalo: "Es de impacto bajo, no cambia el contenido pedido y se ve en el diff; basta con dejarlo anotado."
   - id: T-05-D2
     decision: "El fichero acaba con un salto de línea final: «solo la línea» se lee como una línea de texto terminada en \\n, igual que docs/h3/desfasada.md."
-    motivo: "Un fichero de texto sin salto final no es una línea completa para POSIX (wc -l da 0) y rompe la convención del resto de docs/h3."
+    motivo: "Mismo criterio que T-02-D1 para docs/h3/desfasada.md. Un fichero de texto sin salto final no es una línea completa para POSIX (wc -l da 0) y rompe la convención del resto de docs/h3."
     alternativas:
       - "Sin salto final: wc -l daría 0 líneas y se aparta de desfasada.md"
     reversibilidad: reversible
