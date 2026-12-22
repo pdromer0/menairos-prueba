@@ -1,0 +1,22 @@
+tarea: T-04
+decisiones:
+  - id: T-04-D1
+    decision: "El fichero docs/h3/ausente-1.md termina en un único salto de línea y no lleva encabezado ni líneas en blanco."
+    motivo: "La especificación (docs/specs/hito-3.md, «El check ausente 1») pide una sola línea y no dice nada del salto final; el agente asume la convención de los ficheros de texto (acabar en salto de línea), con la que wc -l da 1, igual que en T-02."
+    alternativas:
+      - "Dejar el fichero sin salto de línea final"
+    reversibilidad: reversible
+    impacto: bajo
+    decidido_por: agente
+    revision: pendiente
+    por_que_no_escalo: "Es de impacto bajo y reversible editando el fichero; no contradice la especificación."
+  - id: T-04-D2
+    decision: "Se comprueba con scripts/n1.sh sin rutas, porque la tarea no toca código ni tests."
+    motivo: "La «Validación funcional» del hito cita tests/test_saludo.py, que no existe (mismo caso que T-03-D1); no se crea un test nuevo para un fichero de documentación."
+    alternativas:
+      - "Añadir un test que lea docs/h3/ausente-1.md"
+    reversibilidad: reversible
+    impacto: bajo
+    decidido_por: agente
+    revision: pendiente
+    por_que_no_escalo: "Es de impacto bajo, reversible y no cambia el contenido que pide la especificación."
