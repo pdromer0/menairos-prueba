@@ -11,3 +11,4 @@ Una línea por cambio, en orden.
 - T-08: el registro de las rondas
 - T-09: el reintento
 - T-10: la red de seguridad
+- H3 T-03: la fusión que despierta
