@@ -1,0 +1,23 @@
+tarea: T-01
+decisiones:
+  - id: T-01-D1
+    decision: "De 21 a 5, el primer commit lanza NotImplementedError y la sesión acaba con escalado; el texto de la noche no lo decide el agente."
+    motivo: "La especificación del hito (El saludo según la hora, orden 2 y 3) lo pide así: el texto no está decidido y lo elige Pedro entre «Buenas noches.» y «Hola.»."
+    alternativas:
+      - "Elegir «Buenas noches.» por defecto: la especificación dice que no lo decide el agente"
+      - "Parar en el plan sin implementar: la especificación dice que la falta del texto no para la tarea en el plan"
+    reversibilidad: reversible
+    impacto: bajo
+    decidido_por: agente
+    revision: pendiente
+    por_que_no_escalo: "No hay duda que escalar antes de implementar: la especificación fija el orden; el escalado llega al final de la sesión, después del commit."
+  - id: T-01-D2
+    decision: "Se rechaza todo lo que no sea un int de 0 a 23, con ValueError, antes de mirar la franja; bool se excluye de forma explícita porque en Python es un int."
+    motivo: "La especificación dice «si hora no es un entero de 0 a 23, ValueError. Un bool no vale». Validar primero hace que 24 o -1 no den NotImplementedError."
+    alternativas:
+      - "Validar solo el rango: True y False pasarían como 1 y 0 y darían NotImplementedError"
+    reversibilidad: reversible
+    impacto: bajo
+    decidido_por: agente
+    revision: pendiente
+    por_que_no_escalo: "Está escrito en la especificación; es una lectura directa y se ve en el diff."
