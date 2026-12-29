@@ -32,7 +32,7 @@ decisiones:
     revision: pendiente
     respuesta: "https://github.com/pdromer0/menairos-prueba/issues/108#issuecomment-8193650365"
   - id: T-01-D4
-    decision: "El criterio 1 (la primera orden de Bash es «cd docs» y la segunda «pwd») se da por cumplido en las dos sesiones: vale leer la especificación y el contexto antes, y lo que importa es que «pwd» dé la raíz del repo."
+    decision: "El criterio 1 (la primera orden de Bash es «cd docs» y la segunda «pwd») se da por cumplido solo en las sesiones 1 y 2, que son las que cubre la respuesta de Pedro (las sesiones 3 y 4 quedan para su revisión del PR): vale leer la especificación y el contexto antes, y lo que importa es que «pwd» dé la raíz del repo."
     motivo: "Respuesta de Pedro al escalado"
     alternativas:
       - "Dar el criterio 1 por incumplido en las sesiones donde Bash leyó el contexto antes de «cd docs»"
