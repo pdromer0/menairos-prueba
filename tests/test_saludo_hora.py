@@ -15,7 +15,7 @@ def test_de_14_a_20_da_buenas_tardes(hora: int) -> None:
     assert saludo_hora(hora) == "Buenas tardes."
 
 
-@pytest.mark.parametrize("hora", [21, 22, 23, 0, 1, 3, 5])
+@pytest.mark.parametrize("hora", [21, 22, 23, 0, 1, 2, 3, 4, 5])
 def test_de_21_a_5_da_hola(hora: int) -> None:
     assert saludo_hora(hora) == "Hola."
 

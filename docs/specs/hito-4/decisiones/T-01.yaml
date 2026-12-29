@@ -37,7 +37,7 @@ decisiones:
     alternativas:
       - "Dar el criterio 1 por incumplido en las sesiones donde Bash leyó el contexto antes de «cd docs»"
     reversibilidad: reversible
-    impacto: bajo
+    impacto: alto
     decidido_por: pedro
     revision: pendiente
     respuesta: "https://github.com/pdromer0/menairos-prueba/issues/108#issuecomment-8193650365"
