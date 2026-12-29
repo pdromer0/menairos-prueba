@@ -1,5 +1,5 @@
-# Lo genera «menairos entorno» para Menairos 3.1.0-dev, fijado al commit
-# 3f5464082999cc995529bb461d2ea54f6a6e3ceb.
+# Lo genera «menairos entorno» para Menairos 3.2.1-dev, fijado al commit
+# 13a8cb82d4efdd550374d9a0cbafffbb622d528c.
 # No se edita: cambiar de versión es regenerarlo (menairos entorno actions).
 
 # El issue de seguimiento de cada hito y su tabla de estado, sin modelo
@@ -55,7 +55,7 @@ jobs:
       contents: read
       issues: read
       pull-requests: read
-    uses: pdromer0/menairos/.github/workflows/regenerar-seguimiento.yml@3f5464082999cc995529bb461d2ea54f6a6e3ceb
+    uses: pdromer0/menairos/.github/workflows/regenerar-seguimiento.yml@13a8cb82d4efdd550374d9a0cbafffbb622d528c
     with:
       hito: ${{ inputs.hito || '' }}
       app-client-id: ${{ vars.MENAIROS_APP_CLIENT_ID }}
