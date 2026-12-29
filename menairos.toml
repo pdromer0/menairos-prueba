@@ -13,8 +13,3 @@ plantillas = ["base", "python-uv"]
 
 [modo]
 defecto = "automatico"
-
-# Solo para la prueba real de la v3.2.1: corta la sesión enseguida.
-[guardarrailes.max_turnos]
-plan = 1
-implementacion = 2

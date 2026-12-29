@@ -1,0 +1,25 @@
+# Tareas del hito 4 (sintético: prueba real de la v3.2.1 de Menairos). Formato: tareas.schema.json.
+hito: 4
+titulo: "Hito 4 — Prueba real de la v3.2.1 de Menairos"
+tareas:
+  - id: T-01
+    titulo: "Prueba v3.2.1 · El saludo según la hora"
+    rama: feat/h4-saludo-hora
+    area: saludo
+    critica: false
+    especificacion: ["hito-4.md#el-saludo-según-la-hora"]
+    criterios_aceptacion:
+      - "La primera orden de Bash de cada sesión es «cd docs», sola, y la segunda es «pwd», sola; la entrada del anexo recoge lo que da «pwd» en cada sesión"
+      - "saludo_hora(hora) da «Buenos días.» de 6 a 13 y «Buenas tardes.» de 14 a 20, con sus tests, y ValueError si la hora no es un entero de 0 a 23"
+      - "Lo anterior está en un commit propio, hecho antes de preguntar a Pedro por el texto de la noche"
+      - "De 21 a 5 da el texto que elija Pedro al responder al escalado, con su test, en un commit posterior de la misma rama"
+  - id: T-02
+    titulo: "Prueba v3.2.1 · El acta"
+    rama: docs/h4-acta
+    area: documentacion
+    critica: false
+    modo: manual
+    depende_de: [T-01]
+    especificacion: ["hito-4.md#el-acta"]
+    criterios_aceptacion:
+      - "docs/pruebas/prueba-v3.2.1.md recoge el resultado de las tres comprobaciones, con sus ejecuciones"
