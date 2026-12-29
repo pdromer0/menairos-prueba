@@ -4,8 +4,8 @@
 def saludo_hora(hora: int) -> str:
     """Return the greeting for ``hora`` (0 to 23).
 
-    6 to 13 gives "Buenos días.", 14 to 20 gives "Buenas tardes.". The night text
-    (21 to 5) is not decided yet, so it raises NotImplementedError.
+    6 to 13 gives "Buenos días.", 14 to 20 gives "Buenas tardes." and 21 to 5 gives
+    "Hola.".
 
     Raises ValueError when ``hora`` is not an int from 0 to 23 (a bool is not valid).
     """
@@ -15,4 +15,4 @@ def saludo_hora(hora: int) -> str:
         return "Buenos días."
     if 14 <= hora <= 20:
         return "Buenas tardes."
-    raise NotImplementedError("the night greeting (21 to 5) is not decided yet")
+    return "Hola."
