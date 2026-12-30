@@ -1,5 +1,12 @@
 # Decisiones
 
+## 2026-12-30 · Criterios de T-02 comprobables mirando el PR
+- **Qué:** fuera el criterio «ningún texto elegido por el agente ni provisional» (sigue en `hito-5.md`); el del aviso pide el texto anotado en las decisiones de la tarea con `decidido_por: pedro`. Sin PR ni republicación tras el escalado.
+- **Por qué:** el revisor no ve el issue (Menairos #218); con las decisiones de la tarea ya dio por cumplido un texto elegido por Pedro.
+- **Quién:** Pedro
+- **Peso:** importante
+- **Se puede cambiar hasta:** publicar el hito.
+
 ## 2026-12-30 · Fuera el criterio de T-02 sobre el orden de la sesión
 - **Qué:** el criterio «antes de escribir código, la sesión acaba con escalado…» sale de `hito-5.tareas.yaml`; la instrucción se queda en `hito-5.md`.
 - **Por qué:** un criterio tiene que poder comprobarse mirando el PR; el revisor no ve el issue (Menairos #218).
