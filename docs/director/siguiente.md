@@ -1,4 +1,5 @@
 # Siguiente paso
-- **Qué:** Pedro respondió A en #115 (12:36Z). La sesión de T-02 ya entregó el PR #119 con el texto «La hora no vale. Escribe un número del 0 al 23.» (decidido_por: pedro). Esperar su revisión y fusión; después, la Prueba del director (T-03, #116).
-- **Quién:** director (vigilante armado)
-- **Cómo:** tarea-fusionada de #119 → prueba de usuario y de romper
+- **Qué:** T-02 fusionada (PR #119, main e1f9fa6). Solo queda T-03 (#116): prueba de usuario y de romper en marcha. Presupuesto al 80 % (7 de 8): el cierre pasará del límite; preguntar a Pedro si lo sube antes de cerrar.
+- **Quién:** director; después Pedro (límite y cerrar #116)
+- **Cómo:** probador; con la prueba limpia, Pedro: `gh issue close 116`
+- **Esperando a Pedro:** si sube el límite de sesiones del hito para el cierre.
