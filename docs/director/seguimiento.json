@@ -12,6 +12,13 @@
       "si_no": "mirar gh run list del orquestador y de la sesión, y relanzar el orquestador",
       "estado": "cumplida",
       "tarea": "T-01"
+    },
+    {
+      "id": "cierre-h5",
+      "que": "PR de cierre #120 listo (informe del hito 5)",
+      "para": "2026-12-30T14:43:06Z",
+      "si_no": "mirar gh pr checks 120 y gh run list de la sesión de cierre",
+      "estado": "activa"
     }
   ]
 }
