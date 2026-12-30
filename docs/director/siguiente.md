@@ -1,5 +1,4 @@
 # Siguiente paso
-- **Qué:** T-01 fusionada (PR #118, main 2ff4841); prueba rápida de T-01 hecha: sin hallazgos (sirve solo en 127.0.0.1, comprobado en el código). T-02 (#115) escalada: Pedro elige el texto del aviso (A, B, C o el suyo; la sesión recomienda A).
-- **Quién:** Pedro (escalado)
-- **Cómo:** Pedro comenta en #115 y quita necesita-pedro
-- **Esperando a Pedro:** el texto del aviso de hora no válida (#115).
+- **Qué:** Pedro respondió A en #115 (12:36Z). La sesión de T-02 ya entregó el PR #119 con el texto «La hora no vale. Escribe un número del 0 al 23.» (decidido_por: pedro). Esperar su revisión y fusión; después, la Prueba del director (T-03, #116).
+- **Quién:** director (vigilante armado)
+- **Cómo:** tarea-fusionada de #119 → prueba de usuario y de romper
