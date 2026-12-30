@@ -1,5 +1,5 @@
 # Siguiente paso
-- **Qué:** publicar el hito 5 (especificación fusionada en main, 13a8647; el seco da 8 escrituras: etiqueta area:pagina, milestone, 3 issues y 3 dependencias).
-- **Quién:** director, con el OK de Pedro
-- **Cómo:** `menairos spec publicar --hito 5`
-- **Esperando a Pedro:** el OK para publicar.
+- **Qué:** hito 5 publicado (milestone #8; T-01 #114, T-02 #115, T-03 #116). Con la pausa quitada, el director lanza el orquestador (`menairos siguiente` elige T-01).
+- **Quién:** Pedro, y después director
+- **Cómo:** Pedro: `gh variable delete MENAIROS_PAUSA`; director: `gh workflow run orquestador.yml`
+- **Esperando a Pedro:** que quite la pausa.
