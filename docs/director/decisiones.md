@@ -1,5 +1,12 @@
 # Decisiones
 
+## 2026-12-30 · Fuera el criterio de T-02 sobre el orden de la sesión
+- **Qué:** el criterio «antes de escribir código, la sesión acaba con escalado…» sale de `hito-5.tareas.yaml`; la instrucción se queda en `hito-5.md`.
+- **Por qué:** un criterio tiene que poder comprobarse mirando el PR; el revisor no ve el issue (Menairos #218).
+- **Quién:** Pedro
+- **Peso:** importante
+- **Se puede cambiar hasta:** publicar el hito.
+
 ## 2026-12-30 · Hasta T-02, la hora no válida vuelve al formulario vacío
 - **Qué:** con T-01 sola, una hora no válida no rompe la página: enseña el formulario vacío, sin mensaje. La prueba rápida de T-01 no lo cuenta como fallo.
 - **Por qué:** el texto del aviso aún no está decidido.
