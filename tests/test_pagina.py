@@ -208,7 +208,6 @@ def test_una_hora_no_valida_da_200_y_el_formulario_vacio(
 def test_una_hora_no_valida_no_se_copia_en_el_html(base: str, escrito: str) -> None:
     cuerpo = con_hora(base, escrito)[2]
     assert cuerpo == pedir(f"{base}/")[2]
-    assert escrito.strip() not in cuerpo or len(escrito.strip()) < 3
 
 
 @pytest.mark.parametrize(
@@ -266,6 +265,10 @@ def test_parse_hour_acepta_de_0_a_23_y_nada_mas() -> None:
 )
 def test_otras_rutas_dan_404(base: str, ruta: str) -> None:
     assert pedir(f"{base}{ruta}")[0] == 404
+
+
+def test_dos_barras_llegan_a_la_raiz_porque_http_server_las_junta(base: str) -> None:
+    assert pedir(f"{base}//?hora=9") == pedir(f"{base}/?hora=9")
 
 
 def test_otra_ruta_con_hora_valida_tambien_da_404(base: str) -> None:
