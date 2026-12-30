@@ -4,7 +4,7 @@
 
 Cambia `Versión: pendiente` por la versión que se publica (`X.Y.Z`): la etiqueta y la Release serán `vX.Y.Z`.
 
-Versión: pendiente
+Versión: 0.3.0
 
 ## Decisiones marcadas
 
@@ -20,7 +20,7 @@ En el PR de cierre de Actions, marca cada ✅ por su id en tu «Request changes�
 
 - [x] ✅ La página del saludo — `uv run --frozen pytest -q tests/test_pagina.py`
   Comprobación `V1`: pasa <!-- menairos:comprobacion id=V1 resultado=pasa -->
-- [ ] 👁 La página en el navegador — con `uv run python -m menairos_prueba.pagina`, abrir `http://127.0.0.1:8000/`, escribir `9` y ver «Buenos días.»; escribir `25` y ver el aviso que eligió Pedro, con el formulario vacío.
+- [x] 👁 La página en el navegador — con `uv run python -m menairos_prueba.pagina`, abrir `http://127.0.0.1:8000/`, escribir `9` y ver «Buenos días.»; escribir `25` y ver el aviso que eligió Pedro, con el formulario vacío.
 
 ## Métricas
 
