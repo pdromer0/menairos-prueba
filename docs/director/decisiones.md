@@ -1,5 +1,12 @@
 # Decisiones
 
+## 2026-12-30 · H-01 (la página en el móvil) baja a bajo
+- **Qué:** el probador lo propuso como medio; queda como bajo, a la lista de Pedro, sin corrección.
+- **Por qué:** usarla desde el móvil quedó fuera del acuerdo (solo escucha en 127.0.0.1); en la duda, el más bajo.
+- **Quién:** director
+- **Peso:** importante
+- **Se puede cambiar hasta:** que Pedro cierre #116 (si sube a medio, entra una tarea de corrección).
+
 ## 2026-12-30 · Límite de sesiones del hito 5, de 8 a 10
 - **Qué:** el límite sube a 10.
 - **Por qué:** al 80 % (7 de 8) tras T-02, cuyo escalado gastó una sesión de más; el cierre pasaría del límite.
