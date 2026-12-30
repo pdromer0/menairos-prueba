@@ -1,5 +1,6 @@
 """Tests de la página del saludo (T-01 del hito 5)."""
 
+import html
 import re
 import signal
 import subprocess
@@ -8,12 +9,16 @@ import threading
 import urllib.error
 import urllib.request
 from collections.abc import Iterator
+from pathlib import Path
 from urllib.parse import quote
 
 import pytest
 
 from menairos_prueba import pagina
 from menairos_prueba.saludo_hora import saludo_hora
+
+# El texto que eligió Pedro (opción A de su respuesta al escalado de T-02).
+AVISO = "La hora no vale. Escribe un número del 0 al 23."
 
 
 @pytest.fixture
@@ -64,6 +69,14 @@ def sin_saludo(cuerpo: str) -> bool:
     return "<p>" not in cuerpo
 
 
+def aviso_en(cuerpo: str) -> list[str]:
+    """Los textos de los avisos de la página (`<p class="aviso">`), ya sin escapar."""
+    return [
+        html.unescape(texto)
+        for texto in re.findall(r'<p class="aviso">(.*?)</p>', cuerpo, re.DOTALL)
+    ]
+
+
 # --- el formulario ---
 
 
@@ -105,6 +118,7 @@ def test_con_una_hora_valida_enseña_el_saludo_de_saludo_hora(
     assert estado == 200
     assert f"<p>{saludo_hora(hora)}</p>" in cuerpo
     assert valor_del_campo(cuerpo) == str(hora)
+    assert aviso_en(cuerpo) == []
 
 
 def test_los_saludos_de_los_bordes_son_los_esperados(base: str) -> None:
@@ -206,8 +220,8 @@ def test_una_hora_no_valida_da_200_y_el_formulario_vacio(
 
 @pytest.mark.parametrize("escrito", NO_VALIDAS)
 def test_una_hora_no_valida_no_se_copia_en_el_html(base: str, escrito: str) -> None:
-    cuerpo = con_hora(base, escrito)[2]
-    assert cuerpo == pedir(f"{base}/")[2]
+    # Todas dan exactamente la misma página: nada de lo escrito entra en ella.
+    assert con_hora(base, escrito)[2] == con_hora(base, "zzz")[2]
 
 
 @pytest.mark.parametrize(
@@ -227,26 +241,87 @@ def test_el_parametro_repetido_no_vale(base: str, consulta: str) -> None:
     assert sin_saludo(cuerpo)
 
 
-@pytest.mark.parametrize(
-    "consulta", ["", "otra=9", "Hora=9", "hora", "hora=%ff", "hora=%"]
-)
-def test_sin_hora_o_con_otro_parametro_da_el_formulario_vacio(
-    base: str, consulta: str
-) -> None:
+@pytest.mark.parametrize("consulta", ["hora", "hora=%ff", "hora=%", "x=1&hora=25"])
+def test_otras_formas_de_mandar_una_hora_no_valida(base: str, consulta: str) -> None:
     estado, _, cuerpo = pedir(f"{base}/?{consulta}")
     assert estado == 200
     assert valor_del_campo(cuerpo) == ""
     assert sin_saludo(cuerpo)
+    assert aviso_en(cuerpo) == [AVISO]
+
+
+@pytest.mark.parametrize("consulta", ["", "otra=9", "Hora=9", "otra="])
+def test_sin_hora_da_el_formulario_vacio_y_sin_aviso(base: str, consulta: str) -> None:
+    estado, _, cuerpo = pedir(f"{base}/?{consulta}")
+    assert estado == 200
+    assert valor_del_campo(cuerpo) == ""
+    assert sin_saludo(cuerpo)
+    assert aviso_en(cuerpo) == []
 
 
 def test_otro_parametro_no_impide_una_hora_valida(base: str) -> None:
     assert "<p>Buenos días.</p>" in pedir(f"{base}/?x=1&hora=9")[2]
 
 
-def test_la_hora_no_valida_no_lleva_mensaje(base: str) -> None:
-    _, _, vacia = pedir(f"{base}/")
-    _, _, mala = con_hora(base, "25")
-    assert mala == vacia
+# --- el aviso de la hora que no vale (T-02) ---
+
+
+def test_el_texto_del_aviso_es_el_que_eligio_pedro() -> None:
+    # Opción A de su respuesta al escalado, tal cual: no se cambia sin él.
+    assert pagina.WARNING_TEXT == AVISO
+
+
+def test_el_texto_del_aviso_esta_anotado_en_las_decisiones_de_pedro() -> None:
+    fichero = Path(__file__).parents[1] / "docs/specs/hito-5/decisiones/T-02.yaml"
+    decisiones = fichero.read_text(encoding="utf-8")
+    assert f"«{AVISO}»" in decisiones
+    assert "decidido_por: pedro" in decisiones
+
+
+@pytest.mark.parametrize("escrito", NO_VALIDAS)
+def test_una_hora_no_valida_enseña_el_aviso_una_vez(base: str, escrito: str) -> None:
+    cuerpo = con_hora(base, escrito)[2]
+    assert aviso_en(cuerpo) == [AVISO]
+    assert cuerpo.count(AVISO) == 1
+
+
+def test_el_aviso_va_despues_del_formulario_y_no_es_un_saludo(base: str) -> None:
+    cuerpo = con_hora(base, "25")[2]
+    assert cuerpo.index("</form>") < cuerpo.index(AVISO) < cuerpo.index("</body>")
+    assert sin_saludo(cuerpo)
+
+
+@pytest.mark.parametrize(
+    "consulta", ["hora=9&hora=10", "hora=9&hora=", "hora=a&hora=b"]
+)
+def test_el_parametro_repetido_enseña_el_aviso(base: str, consulta: str) -> None:
+    assert aviso_en(pedir(f"{base}/?{consulta}")[2]) == [AVISO]
+
+
+def test_el_aviso_sale_en_la_pagina_de_una_hora_no_valida_y_en_ninguna_otra(
+    base: str,
+) -> None:
+    assert AVISO not in pedir(f"{base}/")[2]
+    for hora in range(24):
+        assert AVISO not in con_hora(base, str(hora))[2]
+    assert AVISO not in con_hora(base, " 08 ")[2]
+    assert AVISO not in pedir(f"{base}/otra?hora=25")[2]
+
+
+def test_el_aviso_va_escapado_y_sin_cambiar_nada_mas(
+    base: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(pagina, "WARNING_TEXT", "Uno <b>&\"' «dos».")
+    cuerpo = con_hora(base, "25")[2]
+    assert '<p class="aviso">Uno &lt;b&gt;&amp;&quot;&#x27; «dos».</p>' in cuerpo
+    assert "<b>" not in cuerpo
+
+
+def test_el_aviso_no_repite_lo_escrito(base: str) -> None:
+    cuerpo = con_hora(base, "25 sentinela & <i>")[2]
+    assert "sentinela" not in cuerpo
+    assert "25" not in cuerpo
+    assert valor_del_campo(cuerpo) == ""
 
 
 def test_parse_hour_acepta_de_0_a_23_y_nada_mas() -> None:
