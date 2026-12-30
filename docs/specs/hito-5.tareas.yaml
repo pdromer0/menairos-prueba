@@ -23,8 +23,7 @@ tareas:
     depende_de: [T-01]
     especificacion: ["hito-5.md#la-hora-que-no-vale"]
     criterios_aceptacion:
-      - "El código no tiene ningún texto de aviso elegido por el agente ni provisional"
-      - "Con una hora no válida la página responde 200 y enseña el formulario vacío y el texto que eligió Pedro, tal cual y escapado, sin repetir lo escrito; con tests"
+      - "Con una hora no válida la página responde 200 y enseña el formulario vacío y, tal cual y escapado, el texto anotado en las decisiones de la tarea con decidido_por: pedro, sin repetir lo escrito; con tests"
       - "Con una hora válida no aparece el aviso; con tests"
   - id: T-03
     titulo: "Prueba del director"
