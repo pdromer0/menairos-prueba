@@ -1,0 +1,14 @@
+hito: 3
+titulo: Hito 3.1 — Corrección
+tareas:
+- id: T-06
+  titulo: Corregir la comprobación V1
+  rama: fix/h3.1-v1
+  area: correccion
+  modo: automatico
+  especificacion:
+  - ../hito-3.md#validación-funcional
+  criterios_aceptacion:
+  - 'La comprobación V1 de la validación funcional del hito 3 pasa: El saludo — `uv
+    run --frozen pytest -q tests/test_saludo.py`'
+  comprobacion: V1
