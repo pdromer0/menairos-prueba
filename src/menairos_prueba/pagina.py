@@ -18,6 +18,10 @@ DEFAULT_PORT = 8000
 
 _HOUR_RE = re.compile(r"[0-9]{1,2}")
 
+# The text Pedro chose for an invalid hour (T-02, option A of the escalation).
+# It is shown as it is, only escaped, and never repeats what the user typed.
+WARNING_TEXT = "La hora no vale. Escribe un número del 0 al 23."
+
 _PAGE = """<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -30,7 +34,7 @@ _PAGE = """<!DOCTYPE html>
 <input type="text" id="hora" name="hora" value="{value}">
 <button type="submit">Saludar</button>
 </form>
-{greeting}</body>
+{message}</body>
 </html>
 """
 
@@ -47,12 +51,20 @@ def parse_hour(raw: str) -> int | None:
     return hour if hour <= 23 else None
 
 
-def render_page(hour: int | None) -> str:
-    """Return the HTML page; ``hour`` None gives the empty form, with no greeting."""
+def render_page(hour: int | None, typed: bool = False) -> str:
+    """Return the HTML page.
+
+    ``hour`` None gives the empty form, with no greeting. ``typed`` says that an
+    hour was sent: with an invalid one (``hour`` None) the page adds the warning.
+    The warning is a fixed text; what the user typed is never copied.
+    """
     if hour is None:
-        return _PAGE.format(value="", greeting="")
+        warning = ""
+        if typed:
+            warning = f'<p class="aviso">{html.escape(WARNING_TEXT)}</p>\n'
+        return _PAGE.format(value="", message=warning)
     greeting = f"<p>{html.escape(saludo_hora(hour))}</p>\n"
-    return _PAGE.format(value=html.escape(str(hour), quote=True), greeting=greeting)
+    return _PAGE.format(value=html.escape(str(hour), quote=True), message=greeting)
 
 
 def hour_from_query(query: str) -> int | None:
@@ -63,6 +75,11 @@ def hour_from_query(query: str) -> int | None:
     return parse_hour(values[0])
 
 
+def hour_typed(query: str) -> bool:
+    """Return True when the query string sends the ``hora`` parameter (even empty)."""
+    return "hora" in parse_qs(query, keep_blank_values=True)
+
+
 class Handler(BaseHTTPRequestHandler):
     """Serves ``GET /``; any other path is a 404."""
 
@@ -71,7 +88,8 @@ class Handler(BaseHTTPRequestHandler):
         if path != "/":
             self.send_error(404)
             return
-        body = render_page(hour_from_query(query)).encode("utf-8")
+        page = render_page(hour_from_query(query), hour_typed(query))
+        body = page.encode("utf-8")
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))

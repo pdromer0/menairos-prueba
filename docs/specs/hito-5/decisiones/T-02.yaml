@@ -1,0 +1,36 @@
+tarea: T-02
+decisiones:
+  - id: T-02-D1
+    decision: "El texto del aviso de la hora no válida es «La hora no vale. Escribe un número del 0 al 23.» (opción A del escalado). Las comillas « » son solo delimitadores: el texto va de «La» al punto final."
+    motivo: "Respuesta de Pedro al escalado"
+    alternativas:
+      - "B: «No he entendido la hora. Prueba con un número entero entre 0 y 23, por ejemplo 9.»"
+      - "C: «Hora no válida.»"
+      - "D: otro texto escrito por Pedro"
+    reversibilidad: reversible
+    impacto: bajo
+    decidido_por: pedro
+    revision: pendiente
+    respuesta: "https://github.com/pdromer0/menairos-prueba/issues/115#issuecomment-8221050213"
+  - id: T-02-D2
+    decision: "El aviso sale cuando la consulta trae el parámetro «hora», aunque vaya vacío (?hora=, ?hora) o repetido, y la hora no vale. Sin el parámetro (GET /, ?otra=9, ?Hora=9) la página es el formulario vacío, sin aviso."
+    motivo: "La especificación lista «vacío» y el parámetro repetido entre las horas no válidas, y pide que con una hora válida no salga el aviso. Enviar el formulario con el campo vacío es «escribir» una hora vacía; entrar a la página por primera vez no."
+    alternativas:
+      - "Dar el aviso también sin el parámetro: sería un aviso en la primera visita, antes de escribir nada"
+      - "No dar el aviso con «hora=» vacío: un envío vacío del formulario no diría nada a Pedro"
+    reversibilidad: reversible
+    impacto: bajo
+    decidido_por: agente
+    revision: pendiente
+    por_que_no_escalo: "Sigue la lista de horas no válidas de la especificación y se cambia con una línea (hour_typed)."
+  - id: T-02-D3
+    decision: "El aviso va en un párrafo «<p class=\"aviso\">» justo después del formulario, en el sitio del saludo, con html.escape. Es una constante del módulo (WARNING_TEXT) y no copia nada de la consulta."
+    motivo: "El saludo es un «<p>» sin atributos; la clase deja a los tests y a quien lea el HTML distinguir el aviso del saludo, y una constante evita que el texto de Pedro se disperse."
+    alternativas:
+      - "Un «<p>» sin clase: no se distinguiría del saludo en los tests"
+      - "Un elemento de alerta con JavaScript: la especificación prohíbe JavaScript"
+    reversibilidad: reversible
+    impacto: bajo
+    decidido_por: agente
+    revision: pendiente
+    por_que_no_escalo: "La especificación fija solo que el aviso va escapado; el marcado no toca al texto ni a la barrera."
