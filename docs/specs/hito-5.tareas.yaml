@@ -1,0 +1,37 @@
+# Tareas del hito 5 (la página del saludo). Formato: tareas.schema.json.
+hito: 5
+titulo: "Hito 5 — La página del saludo"
+tareas:
+  - id: T-01
+    titulo: "La página del saludo"
+    rama: feat/h5-pagina-saludo
+    area: pagina
+    critica: false
+    especificacion: ["hito-5.md#la-página-del-saludo"]
+    criterios_aceptacion:
+      - "«uv run python -m menairos_prueba.pagina» sirve la página solo en 127.0.0.1, en el puerto 8000 o en el de «--puerto N», y se para con Ctrl+C sin traza"
+      - "GET / da un formulario con el campo de texto «hora» y el botón «Saludar», sin validación del navegador (ni required, pattern, min, max ni type=number)"
+      - "Con una hora válida, la página enseña el saludo que da saludo_hora (?hora=9 → «Buenos días.»), con tests de cada tramo y de los bordes 0, 5, 6, 13, 14, 20, 21 y 23"
+      - "Hora válida: quitados los espacios de los lados, 1 o 2 cifras ASCII de valor 0 a 23; con tests de vacío, letras, 7.5, +8, -1, 24, 008, cifras no ASCII y el parámetro repetido"
+      - "Con una hora no válida responde 200 y enseña el formulario vacío, sin saludo y sin mensaje, y no copia lo escrito en el HTML"
+      - "Otras rutas dan 404; los tests usan el puerto 0 y solo la biblioteca estándar, sin dependencias nuevas"
+  - id: T-02
+    titulo: "La hora que no vale"
+    rama: feat/h5-hora-no-vale
+    area: pagina
+    critica: false
+    depende_de: [T-01]
+    especificacion: ["hito-5.md#la-hora-que-no-vale"]
+    criterios_aceptacion:
+      - "Antes de escribir código, la sesión acaba con escalado y pregunta a Pedro el texto del aviso, con 2 o 3 textos propuestos y su recomendación"
+      - "El código no tiene ningún texto de aviso elegido por el agente ni provisional"
+      - "Con una hora no válida la página responde 200 y enseña el formulario vacío y el texto que eligió Pedro, tal cual y escapado, sin repetir lo escrito; con tests"
+      - "Con una hora válida no aparece el aviso; con tests"
+  - id: T-03
+    titulo: "Prueba del director"
+    rama: chore/h5-prueba-director
+    modo: manual
+    depende_de: [T-01, T-02]
+    especificacion: ["hito-5.md"]
+    criterios_aceptacion:
+      - "Prueba de usuario y de romper sin hallazgos altos ni medios abiertos"
