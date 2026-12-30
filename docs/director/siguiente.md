@@ -1,5 +1,5 @@
 # Siguiente paso
-- **Qué:** PR de cierre #120 listo (cabeza 1e1e4c2). Pedro marca el informe (versión, la 👁, lecciones), elige los bajos H-01 a H-05 que apunta, y cierra con `/menairos:cerrar-hito 5` en otra sesión normal.
+- **Qué:** presupuesto al 100 % (10 de 10): pausa puesta. Pedro ya marcó el informe (5c48c1a); falta `/menairos:cerrar-hito 5` en otra sesión normal, que la pausa no frena.
 - **Quién:** Pedro, en otra sesión normal
-- **Cómo:** `cd ~/proyectos/menairos-prueba && claude`, y `/menairos:cerrar-hito 5`
-- **Esperando a Pedro:** la versión, la 👁, los bajos que apunta y el cierre.
+- **Cómo:** `/menairos:cerrar-hito 5`
+- **Esperando a Pedro:** el cierre, y si la pausa se queda tras él o la quita.

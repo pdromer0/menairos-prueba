@@ -1,5 +1,12 @@
 # Decisiones
 
+## 2026-12-30 · Pausa al 100 % del presupuesto del hito 5
+- **Qué:** `MENAIROS_PAUSA=1` al llegar a 10 de 10 sesiones (8 de Menairos, 2 del director). El cierre, ya empezado, sigue.
+- **Por qué:** la regla del presupuesto al 100 %.
+- **Quién:** director
+- **Peso:** importante
+- **Se puede cambiar hasta:** cuando Pedro la quite (`gh variable delete MENAIROS_PAUSA`).
+
 ## 2026-12-30 · H-01 (la página en el móvil) baja a bajo
 - **Qué:** el probador lo propuso como medio; queda como bajo, a la lista de Pedro, sin corrección.
 - **Por qué:** usarla desde el móvil quedó fuera del acuerdo (solo escucha en 127.0.0.1); en la duda, el más bajo.
