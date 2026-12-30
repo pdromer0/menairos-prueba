@@ -1,0 +1,33 @@
+tarea: T-01
+decisiones:
+  - id: T-01-D1
+    decision: "«Espacios de los lados» es el carácter espacio (strip(\" \")): un tabulador o un salto de línea al lado de la hora no valen. El «+» de la URL llega ya como espacio, así que «?hora=+9+» vale."
+    motivo: "La especificación dice «quitados los espacios de los lados»; strip() sin argumento quitaría también tabuladores, saltos de línea y espacios Unicode, que no son espacios que escriba Pedro en el campo."
+    alternativas:
+      - "str.strip() sin argumento: aceptaría «\\t9» y «9\\n», que la especificación no nombra"
+    reversibilidad: reversible
+    impacto: bajo
+    decidido_por: agente
+    revision: pendiente
+    por_que_no_escalo: "Es una lectura literal de la especificación, con un test que fija el borde, y se cambia con una línea."
+  - id: T-01-D2
+    decision: "Una hora no válida, sin el parámetro o con el parámetro repetido da el mismo HTML: el formulario vacío sin saludo ni mensaje. El parámetro repetido no se resuelve tomando uno de los valores."
+    motivo: "La especificación lista el parámetro repetido entre las horas no válidas y dice que, sin la tarea siguiente, no hay mensaje."
+    alternativas:
+      - "Tomar el primer valor de ?hora=9&hora=10: contradice la lista de horas no válidas"
+    reversibilidad: reversible
+    impacto: bajo
+    decidido_por: agente
+    revision: pendiente
+    por_que_no_escalo: "Está escrito en la especificación; el texto del aviso es de T-02 y de Pedro y aquí no se escribe."
+  - id: T-01-D3
+    decision: "Las rutas se comparan antes del «?» y solo «/» da la página; la petición «//» llega a «/» porque http.server de la biblioteca estándar ya junta las barras iniciales. El servidor deja el registro de peticiones de http.server en la terminal."
+    motivo: "Es el comportamiento por defecto de BaseHTTPRequestHandler; cambiarlo no lo pide la especificación y el registro ayuda a Pedro a ver qué pide el navegador."
+    alternativas:
+      - "Silenciar log_message: la terminal quedaría sin ninguna línea de las peticiones"
+      - "Rechazar «//» con 404 antes de http.server: habría que reescribir el análisis de la petición"
+    reversibilidad: reversible
+    impacto: bajo
+    decidido_por: agente
+    revision: pendiente
+    por_que_no_escalo: "No toca a la barrera ni a la especificación y se cambia sin migración."
