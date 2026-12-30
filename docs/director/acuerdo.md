@@ -22,5 +22,5 @@ vacío, sin mensaje. La prueba rápida de T-01 no lo cuenta como fallo.
 **Riesgos:** puerto 8000 ocupado → `--puerto`. Hitos 2 y 4 abiertos → el orquestador recorre todos
 los hitos activos y lanza la primera tarea lista: no bloquean el 5.
 **Tamaño del hito:** pequeño, 2 tareas + la Prueba del director.
-**Límite de sesiones del hito:** 8 (3 × 2 + 2); lo vigila el vigilante.
+**Límite de sesiones del hito:** 8 (3 × 2 + 2); lo vigila el vigilante. Subido a 10 por Pedro el 2026-12-30 (el escalado de T-02 gastó una de más).
 **Niveles:** especificación alto · stack fijado por Pedro · construcción alto.

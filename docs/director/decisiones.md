@@ -1,5 +1,12 @@
 # Decisiones
 
+## 2026-12-30 · Límite de sesiones del hito 5, de 8 a 10
+- **Qué:** el límite sube a 10.
+- **Por qué:** al 80 % (7 de 8) tras T-02, cuyo escalado gastó una sesión de más; el cierre pasaría del límite.
+- **Quién:** Pedro
+- **Peso:** importante
+- **Se puede cambiar hasta:** el cierre del hito.
+
 ## 2026-12-30 · Criterios de T-02 comprobables mirando el PR
 - **Qué:** fuera el criterio «ningún texto elegido por el agente ni provisional» (sigue en `hito-5.md`); el del aviso pide el texto anotado en las decisiones de la tarea con `decidido_por: pedro`. Sin PR ni republicación tras el escalado.
 - **Por qué:** el revisor no ve el issue (Menairos #218); con las decisiones de la tarea ya dio por cumplido un texto elegido por Pedro.
