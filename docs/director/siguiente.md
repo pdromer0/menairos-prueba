@@ -1,4 +1,5 @@
 # Siguiente paso
-- **Qué:** Pedro cerró T-03 (#116, 13:07Z); la App abrió el PR de cierre #120 y su sesión prepara el informe. Con cierre-listo, proponer `/menairos:cerrar-hito 5` en otra sesión normal y enseñar la lista de bajos (H-01 a H-05).
-- **Quién:** director (vigilante armado); después Pedro
-- **Cómo:** espera cierre-h5 en seguimiento.json
+- **Qué:** PR de cierre #120 listo (cabeza 1e1e4c2). Pedro marca el informe (versión, la 👁, lecciones), elige los bajos H-01 a H-05 que apunta, y cierra con `/menairos:cerrar-hito 5` en otra sesión normal.
+- **Quién:** Pedro, en otra sesión normal
+- **Cómo:** `cd ~/proyectos/menairos-prueba && claude`, y `/menairos:cerrar-hito 5`
+- **Esperando a Pedro:** la versión, la 👁, los bajos que apunta y el cierre.
